@@ -1,272 +1,272 @@
 # Radiant Isles
 
-**Redécouvrez Minecraft dans un monde où les continents ont laissé place à des milliers d'îles flottantes.**
+**Rediscover Minecraft in a world where continents have given way to thousands of floating islands.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-26.3-62A744)
 ![Fabric](https://img.shields.io/badge/Mod%20Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-25-E76F00)
 ![Generation](https://img.shields.io/badge/Generation-0.5.5%2Bcompat.2-3979B8)
 ![Radiant](https://img.shields.io/badge/Radiant-0.6.1%2Bcompat.2-8957C5)
-![Status](https://img.shields.io/badge/Statut-Alpha-E0A52B)
+![Status](https://img.shields.io/badge/Status-Alpha-E0A52B)
 
-Radiant Isles est un mod de génération de monde pour **Minecraft Java Edition**, développé pour Fabric. Librement inspiré de l'univers du manga *Radiant*, il transforme l'Overworld en un vaste archipel aérien, tout en conservant l'esprit de Minecraft et de son mode Survie.
+Radiant Isles is a world generation mod for **Minecraft Java Edition**, developed for Fabric. Loosely inspired by the world of the manga *Radiant*, it transforms the Overworld into a vast skyborne archipelago while preserving the spirit of Minecraft and its Survival mode.
 
-Des minuscules fragments de roche aux gigantesques îles montagneuses, chaque île possède sa propre identité. Le joueur explore un monde tridimensionnel, où les terres peuvent se trouver aussi bien au-dessus qu'au-dessous de lui, avec des forêts, des océans suspendus, des villages, des grottes et des trésors à découvrir.
+From tiny fragments of rock to enormous mountainous islands, each island has its own identity. Players explore a three-dimensional world where land can be found both above and below them, with forests, floating oceans, villages, caves, and treasures waiting to be discovered.
 
-Le projet est indépendant et n'est pas un produit officiel de Minecraft ou de Radiant.
+This is an independent project and is not an official Minecraft or Radiant product.
 
-<!-- Ajouter ici une capture représentative du monde :
-![Panorama de Radiant Isles](docs/images/panorama.png)
+<!-- Add a representative screenshot of the world here:
+![Radiant Isles panorama](docs/images/panorama.png)
 -->
 
-## Sommaire
+## Table of Contents
 
-- [Fonctionnalités](#fonctionnalités)
-- [Éditions du mod](#éditions-du-mod)
-- [Structures originales](#structures-originales)
+- [Features](#features)
+- [Mod Editions](#mod-editions)
+- [Original Structures](#original-structures)
 - [Installation](#installation)
-- [Compatibilité](#compatibilité)
+- [Compatibility](#compatibility)
 - [Roadmap](#roadmap)
-- [Historique du développement](#historique-du-développement)
-- [Développement et compilation](#développement-et-compilation)
-- [Problèmes connus](#problèmes-connus)
-- [Contribuer](#contribuer)
-- [Licence](#licence)
+- [Development History](#development-history)
+- [Development and Building](#development-and-building)
+- [Known Issues](#known-issues)
+- [Contributing](#contributing)
+- [License](#license)
 
-## Fonctionnalités
+## Features
 
-### Un monde entièrement aérien
+### A World in the Sky
 
-- Overworld composé d'îles flottantes séparées par le vide.
-- Sept catégories de taille : micro, minuscule, petite, moyenne, grande, immense et gigantesque.
-- Îles isolées, îles satellites et archipels de densités variables.
-- Superpositions verticales permettant d'explorer le monde dans les trois dimensions.
-- Reliefs, silhouettes et profondeurs variés : plaines, plateaux, montagnes et falaises.
-- Génération procédurale déterministe à partir de la seed du monde.
-- Île de départ garantie, conçue pour permettre un début de partie en Survie.
+- An Overworld made entirely of floating islands separated by the void.
+- Seven island size categories: micro, miniature, small, medium, large, immense, and gigantic.
+- Isolated islands, satellite islands, and archipelagos of varying densities.
+- Vertically overlapping islands, allowing exploration in all three dimensions.
+- Diverse terrain, silhouettes, and depths, including plains, plateaus, mountains, and cliffs.
+- Deterministic procedural generation based on the world seed.
+- A guaranteed starting island designed to provide a viable start in Survival mode.
 
-### Des environnements inspirés de Minecraft vanilla
+### Vanilla-Inspired Environments
 
-- Biomes terrestres et souterrains de Minecraft.
-- Forêts, jungles, déserts, badlands, montagnes et régions enneigées.
-- Océans suspendus, plages, marais et mangroves.
-- Lacs, pseudo-rivières et cascades adaptés à la géographie des îles.
-- Végétation, minerais et créatures vanilla.
-- Grottes, tunnels sinueux, grandes chambres, failles et crevasses.
+- Minecraft's terrestrial and underground biomes.
+- Forests, jungles, deserts, badlands, mountains, and snowy regions.
+- Floating oceans, beaches, swamps, and mangrove swamps.
+- Lakes, river-like waterways, and waterfalls adapted to the geography of the islands.
+- Vanilla vegetation, ores, and mobs.
+- Caves, winding tunnels, large chambers, ravines, and crevices.
 
-### Une exploration repensée
+### Exploration Reimagined
 
-Les règles de placement des structures sont adaptées à un monde dans lequel une grande partie de l'espace est occupée par le vide. L'objectif est de conserver la progression de Minecraft en Survie tout en rendant les découvertes intéressantes et suffisamment accessibles.
+Structure placement rules are adapted to a world where much of the available space is occupied by the void. The goal is to preserve Minecraft's Survival progression while making discoveries rewarding and reasonably accessible.
 
-Les villages disposent d'un système de fondations adaptatives qui peut ajouter des planchers, des supports et des pontons aux bâtiments et chemins compatibles. Le moteur tient compte du terrain disponible et de la taille des îles pour limiter les structures mal positionnées.
+Villages feature an adaptive foundation system that can add floors, supports, and wooden platforms to compatible buildings and paths. The generation engine takes available terrain and island size into account to reduce poorly positioned structures.
 
-La fréquence de certaines structures est ajustée dans le preset Radiant Isles. Les structures rares et la compatibilité avec les packs tiers restent des axes de développement.
+The placement frequency of certain structures is adjusted within the Radiant Isles world preset. Rare structures and compatibility with third-party packs remain active areas of development.
 
-<!-- Ajouter des captures de villages, de grottes et d'îles océaniques ici. -->
+<!-- Add screenshots of villages, caves, and ocean islands here. -->
 
-## Éditions du mod
+## Mod Editions
 
-Radiant Isles repose sur un moteur de génération commun. Deux éditions alternatives sont actuellement développées afin de laisser le choix entre une expérience exclusivement vanilla et une expérience enrichie.
+Radiant Isles is built around a shared world generation engine. Two alternative editions are currently being developed, offering a choice between a purely vanilla experience and an expanded one.
 
 | | **Generation** | **Radiant** |
 | --- | :---: | :---: |
-| Version de développement | `0.5.5+compat.2` | `0.6.1+compat.2` |
-| Génération des îles flottantes | Oui | Oui |
-| Biomes, minerais et créatures vanilla | Oui | Oui |
-| Structures vanilla adaptées | Oui | Oui |
-| Fondations adaptatives des villages | Oui | Oui |
-| Structures originales et variantes | Non | Oui |
-| Tables de loot des structures originales | Non | Oui |
-| Nouveaux blocs, minerais et objets exclusifs | Non | Prévu |
-| Créatures et mécaniques exclusives | Non | Prévu |
+| Development version | `0.5.5+compat.2` | `0.6.1+compat.2` |
+| Floating island generation | Yes | Yes |
+| Vanilla biomes, ores, and mobs | Yes | Yes |
+| Adapted vanilla structures | Yes | Yes |
+| Adaptive village foundations | Yes | Yes |
+| Original structures and variants | No | Yes |
+| Custom structure loot tables | No | Yes |
+| Exclusive new blocks, ores, and items | No | Planned |
+| Exclusive mobs and gameplay mechanics | No | Planned |
 
 ### Radiant Isles — Generation (Vanilla)
 
-L'édition destinée aux joueurs qui souhaitent uniquement transformer la génération de leur monde, sans ajouter de nouveaux blocs, objets, minerais, créatures ou structures propres à Radiant Isles.
+Designed for players who simply want to transform their world generation without introducing new blocks, items, ores, mobs, or Radiant Isles-specific structures.
 
-Elle constitue également la base technique du projet et peut être utilisée avec une sélection personnelle de mods, sous réserve de compatibilité.
+This edition also serves as the technical foundation of the project and can be used alongside a personal selection of mods, subject to compatibility.
 
 ### Radiant Isles — Radiant
 
-L'édition enrichie de Radiant Isles. Elle reprend le même moteur de génération et ajoute progressivement du contenu original, en commençant par des structures d'exploration réalisées avec des éléments vanilla et leurs propres tables de loot.
+The expanded edition of Radiant Isles. It uses the same world generation engine and gradually introduces original content, starting with exploration structures built from vanilla elements and featuring their own loot tables.
 
-À terme, cette branche a vocation à accueillir de nouveaux contenus et mécaniques inspirés de l'identité de Radiant Isles.
+In the long term, this branch is intended to introduce new content and gameplay mechanics inspired by the identity of Radiant Isles.
 
 > [!IMPORTANT]
-> Generation et Radiant sont deux éditions alternatives, pas deux mods complémentaires. Elles partagent l'identifiant `radiant_isles`. Installez **un seul des deux JAR** à la fois. Radiant n'a pas besoin de Generation pour fonctionner.
+> Generation and Radiant are alternative editions, not complementary mods. They share the `radiant_isles` mod ID. Install **only one of the two JAR files** at a time. Radiant does not require Generation to work.
 
-### Évolutions envisagées de la gamme
+### Potential Future Editions
 
-Les noms et la séparation des futures éditions ne sont pas définitifs.
+The names and separation of future editions have not yet been finalized.
 
-| Projet / édition envisagée | Concept | Statut |
+| Proposed project / edition | Concept | Status |
 | --- | --- | --- |
-| **Vanilla / Generation** | Génération d'îles flottantes, exclusivement avec du contenu vanilla. | En développement |
-| **Structures Radiant** | Datapack autonome proposant des structures et des loots rééquilibrés pour les mondes Minecraft classiques. | Envisagé |
-| **Chocolate** | Expérience Vanilla+ : génération enrichie, structures originales et fonctionnalités reposant sur les éléments de Minecraft. | Envisagé ; l'édition Radiant actuelle en constitue une première étape |
-| **Cinnamon** | Expérience complète : nouveaux blocs, objets, créatures et mécaniques originales. | Envisagé à plus long terme |
+| **Vanilla / Generation** | Floating island generation using exclusively vanilla content. | In development |
+| **Radiant Structures** | Standalone datapack featuring structures and rebalanced loot for standard Minecraft worlds. | Proposed |
+| **Chocolate** | A Vanilla+ experience: expanded world generation, original structures, and features built around existing Minecraft content. | Proposed; the current Radiant edition is a first step in this direction |
+| **Cinnamon** | The complete experience: new blocks, items, mobs, and original gameplay mechanics. | Long-term proposal |
 
-## Structures originales
+## Original Structures
 
-L'édition Radiant introduit cinq premières familles de structures, construites à la main puis intégrées au système de génération à l'aide de templates NBT.
+The Radiant edition introduces five initial families of structures, built by hand and integrated into the world generation system using NBT templates.
 
 | Structure | Description |
 | --- | --- |
-| **Cache** | Petite cache de voyageur contenant du ravitaillement et des ressources utiles à l'exploration. |
-| **Drypond** | Mare asséchée partiellement enterrée, avec des découvertes archéologiques. Présente dans des biomes terrestres adaptés, hors biomes humides, froids et océaniques. |
-| **Igloopond** | Structure associée aux régions froides et enneigées, avec une partie souterraine à explorer. |
-| **Pond** | Mare naturelle abritant un tonneau et des récompenses, dont des objets enchantés. |
-| **Secret** | Salle secrète dotée d'un coffre piégé et d'un distributeur de potions. Elle peut apparaître sous terre, semi-enterrée ou en surface. |
+| **Cache** | A small traveler's stash containing supplies and resources useful for exploration. |
+| **Drypond** | A partially buried, dried-up pond with archaeological discoveries. Found in suitable terrestrial biomes, excluding wet, cold, and ocean biomes. |
+| **Igloopond** | A structure associated with cold and snowy regions, featuring an underground section to explore. |
+| **Pond** | A natural pond containing a barrel and rewards, including enchanted items. |
+| **Secret** | A hidden room featuring a trapped chest and a potion dispenser. It can generate underground, partially buried, or on the surface. |
 
-Les tables de loot V2 ont été ajustées après des essais en jeu pour mieux récompenser l'exploration. Les structures utilisent des conditions de placement adaptées au biome et au terrain disponible. Les rotations et variantes permettent de diversifier les découvertes.
+The V2 loot tables were adjusted following in-game testing to make exploration more rewarding. Structures use placement conditions adapted to the biome and available terrain. Rotations and variants add variety to discoveries.
 
 ## Installation
 
-### Prérequis
+### Requirements
 
-| Composant | Version de référence |
+| Component | Reference version |
 | --- | --- |
 | Minecraft Java Edition | `26.3` |
 | Java / JDK | `25` |
 | Fabric Loader | `0.20.1` |
 | Fabric API | `0.168.0+26.3` |
 
-Ces versions correspondent à l'environnement de développement de la révision `compat.2`. Pour une autre révision, consulter ses notes de publication.
+These versions correspond to the development environment used for the `compat.2` revision. For other revisions, refer to their release notes.
 
-### Installer le mod
+### Installing the Mod
 
-1. Installer [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft 26.3.
-2. Télécharger [Fabric API](https://modrinth.com/mod/fabric-api) dans une version compatible.
-3. Récupérer le JAR de l'édition souhaitée dans les fichiers de distribution du projet (onglet **Releases** du dépôt lorsqu'une publication est disponible).
-4. Placer Fabric API et le JAR de Radiant Isles dans le dossier `mods` de l'instance Minecraft.
-5. Lancer Minecraft avec le profil Fabric.
-6. Créer un nouveau monde et sélectionner le type de monde **Radiant Isles / Floating Islands** dans les options de création.
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for Minecraft 26.3.
+2. Download a compatible version of [Fabric API](https://modrinth.com/mod/fabric-api).
+3. Obtain the JAR file for your preferred edition from the project's distribution files (the repository's **Releases** section when a release is available).
+4. Place Fabric API and the Radiant Isles JAR in your Minecraft instance's `mods` folder.
+5. Launch Minecraft using the Fabric profile.
+6. Create a new world and select the **Radiant Isles / Floating Islands** world type in the world creation options.
 
-Le preset utilise l'identifiant `radiant_isles:floating_islands`.
+The world preset uses the identifier `radiant_isles:floating_islands`.
 
 > [!WARNING]
-> Le mod est encore en développement. Il est recommandé de créer un monde neuf pour chaque mise à jour importante du WorldGen. Sauvegardez vos mondes avant de changer de version ou d'édition. Les chunks déjà générés ne sont pas automatiquement reconstruits et la compatibilité des sauvegardes n'est pas garantie.
+> The mod is still in development. Creating a new world for each major world generation update is recommended. Back up your worlds before switching versions or editions. Previously generated chunks are not automatically regenerated, and save compatibility is not guaranteed.
 
-## Compatibilité
+## Compatibility
 
-Radiant Isles cherche à rester compatible avec l'écosystème Fabric, notamment les mods de structures. Il ne nécessite pas CTOV, Lios Overhauled Villages ou Terralith pour fonctionner.
+Radiant Isles aims to remain compatible with the Fabric ecosystem, particularly structure mods. It does not require CTOV, Lios Overhauled Villages, or Terralith to function.
 
-Le moteur adapte les placements de certaines familles de structures enregistrées par Minecraft, les mods et les datapacks. Les règles propres aux fournisseurs sont conservées lorsque leur adaptation ne peut pas être effectuée de manière sûre. Ces ajustements sont limités au générateur Radiant Isles.
+The engine adapts the placement rules of certain structure families registered by Minecraft, mods, and datapacks. Provider-specific rules are preserved when they cannot be safely adapted. These adjustments are limited to the Radiant Isles generator.
 
-### État des essais de compatibilité — `compat.2`
+### Compatibility Testing — `compat.2`
 
-| Mod / pack | État observé |
+| Mod / pack | Observed results |
 | --- | --- |
-| ChoiceTheorem's Overhauled Villages (CTOV) 4.2.2a | Génération et recherche d'un village externe observées sur serveur dédié. `/locate` reste lent, notamment pour certaines grandes variantes. |
-| Lios Overhauled Villages 0.1.2 | Village trouvé avec le preset Radiant ; fondations adaptatives observées sur des modèles remplacés. Validation plus large nécessaire. |
-| Terralith 2.6.5 + Lithostitched 2.0.8 | Coexistence observée avec le preset Radiant actif. La topographie et les biomes propres à Terralith ne sont pas intégrés aux îles. |
+| ChoiceTheorem's Overhauled Villages (CTOV) 4.2.2a | Generation and successful location of an external village observed on a dedicated server. `/locate` remains slow, particularly for certain large variants. |
+| Lios Overhauled Villages 0.1.2 | A village was located using the Radiant preset; adaptive foundations were observed on replacement templates. Broader validation is needed. |
+| Terralith 2.6.5 + Lithostitched 2.0.8 | Coexistence observed with the Radiant preset active. Terralith's own terrain generation and biomes are not integrated into the islands. |
 
-Les packs ont été essayés séparément. Ces résultats ne garantissent pas une compatibilité complète, ni le bon fonctionnement de toutes les combinaisons de mods.
+The packs were tested separately. These results do not guarantee full compatibility or that every combination of mods will work correctly.
 
 ## Roadmap
 
-La roadmap présente les grandes orientations du projet. Elle peut évoluer en fonction des résultats des tests et des mises à jour de Minecraft. Les numéros futurs et les dates de sortie ne sont pas définitifs.
+This roadmap outlines the main development goals of the project. It may change depending on test results and Minecraft updates. Future version numbers and release dates are not final.
 
-### Phase 1 — Fondations du WorldGen (0.0.x à 0.4.x)
+### Phase 1 — World Generation Foundations (0.0.x to 0.4.x)
 
-- [x] Création du preset d'îles flottantes.
-- [x] Sept catégories d'îles, formes et reliefs variés.
-- [x] Île de départ garantie.
-- [x] Archipels, satellites et superpositions verticales.
-- [x] Biomes, végétation, minerais et hydrologie vanilla-like.
-- [x] Première intégration des structures vanilla.
+- [x] Create the floating island world preset.
+- [x] Introduce seven island size categories with varied shapes and terrain.
+- [x] Guarantee a starting island.
+- [x] Add archipelagos, satellite islands, and vertical overlaps.
+- [x] Introduce vanilla-like biomes, vegetation, ores, and hydrology.
+- [x] Initial integration of vanilla structures.
 
-### Phase 2 — Survie et stabilisation (0.5.x / Generation)
+### Phase 2 — Survival and Stabilization (0.5.x / Generation)
 
-- [x] Réintroduction des grottes et des biomes souterrains.
-- [x] Première adaptation des fondations des villages.
-- [x] Séparation des éditions Generation et Radiant.
-- [x] Première adaptation générique des placements de structures externes.
-- [ ] Améliorer la fréquence effective des villages, avec une cible de 400 à 800 blocs en moyenne horizontale.
-- [ ] Vérifier la génération des manoirs, monuments océaniques, cités antiques et autres structures rares sur davantage de seeds.
-- [ ] Vérifier l'accessibilité de la progression vanilla, notamment les strongholds.
-- [ ] Optimiser `/locate`, les performances et la compatibilité avec les mods tiers.
-- [ ] Corriger les derniers défauts de terrain et valider une base Generation stable.
+- [x] Reintroduce caves and underground biomes.
+- [x] Implement the first adaptive village foundations.
+- [x] Separate the Generation and Radiant editions.
+- [x] Implement initial generic adaptation of external structure placement rules.
+- [ ] Improve actual village frequency, targeting an average horizontal distance of 400 to 800 blocks.
+- [ ] Verify the generation of woodland mansions, ocean monuments, ancient cities, and other rare structures across more seeds.
+- [ ] Verify that vanilla progression remains accessible, particularly strongholds.
+- [ ] Optimize `/locate`, performance, and compatibility with third-party mods.
+- [ ] Fix remaining terrain issues and validate a stable Generation foundation.
 
-### Phase 3 — Exploration Vanilla+ (0.6.x / Radiant)
+### Phase 3 — Vanilla+ Exploration (0.6.x / Radiant)
 
-- [x] Intégration des cinq premières familles de structures originales.
-- [x] Tables de loot V2 et premières variantes de structures.
-- [x] Mécanismes de Secret et plusieurs modes de placement.
-- [ ] Ajouter de nouvelles structures, ruines et lieux d'exploration.
-- [ ] Enrichir les variantes, les conditions de placement et les récompenses.
-- [ ] Développer des fonctionnalités adaptées à la Survie dans les îles flottantes.
-- [ ] Étudier une distribution autonome des structures sous forme de datapack pour les mondes classiques.
+- [x] Integrate the first five families of original structures.
+- [x] Introduce V2 loot tables and initial structure variants.
+- [x] Implement Secret's mechanisms and multiple placement modes.
+- [ ] Add new structures, ruins, and exploration sites.
+- [ ] Expand structure variants, placement conditions, and rewards.
+- [ ] Develop gameplay features suited to Survival on floating islands.
+- [ ] Explore a standalone datapack distribution of structures for standard Minecraft worlds.
 
-### Phase 4 — Contenu original (0.7.x et au-delà, indicatif)
+### Phase 4 — Original Content (0.7.x and Beyond, Tentative)
 
-- [ ] Nouveaux blocs, minerais et ressources.
-- [ ] Nouveaux objets et équipements.
-- [ ] Créatures originales et interactions inédites.
-- [ ] Mécaniques de jeu et progression propres à Radiant Isles.
-- [ ] Développement de l'identité visuelle et de l'univers du mod.
+- [ ] New blocks, ores, and resources.
+- [ ] New items and equipment.
+- [ ] Original mobs and new interactions.
+- [ ] Radiant Isles-specific gameplay mechanics and progression.
+- [ ] Develop the mod's visual identity and fictional world.
 
 ### Phase 5 — Version 1.0
 
-- [ ] Stabilisation des éditions retenues.
-- [ ] Validation de la progression en Survie et de l'équilibrage.
-- [ ] Optimisation du WorldGen et tests de compatibilité élargis.
-- [ ] Documentation complète et préparation de la distribution publique stable.
+- [ ] Stabilize the selected editions.
+- [ ] Validate Survival progression and balancing.
+- [ ] Optimize world generation and expand compatibility testing.
+- [ ] Complete documentation and prepare a stable public release.
 
-## Historique du développement
+## Development History
 
-| Version | Étape principale |
+| Version | Major milestone |
 | --- | --- |
-| `0.0.x` | Prototypes du générateur, preset et catégories d'îles. |
-| `0.1.x` | Biomes et premiers éléments de génération vanilla. |
-| `0.2.x` | Île de départ, densité, reliefs et superpositions verticales. |
-| `0.3.x` | Archipels, hydrologie, structures et premières corrections de performances. |
-| `0.4.x` | Migration vers Minecraft 26.3 et amélioration du terrain, des océans et des structures. |
-| `0.4.8` | Jalon de génération jugé concluant lors des essais en jeu. |
-| `0.5.0–0.5.3` | Retour du sous-sol, amélioration des grottes et nettoyage du terrain. |
-| `0.5.4` | Base Generation et fondations des villages. |
-| `0.6.0` | Première édition Radiant avec les structures originales. |
-| `0.5.5+compat.2` / `0.6.1+compat.2` | Adaptation des structures externes, améliorations de placement, Cache et Secret, essais de compatibilité. |
+| `0.0.x` | Generator prototypes, world preset, and island size categories. |
+| `0.1.x` | Biomes and initial vanilla generation features. |
+| `0.2.x` | Starting island, island density, terrain, and vertical overlaps. |
+| `0.3.x` | Archipelagos, hydrology, structures, and initial performance fixes. |
+| `0.4.x` | Migration to Minecraft 26.3 and improvements to terrain, oceans, and structures. |
+| `0.4.8` | World generation milestone with satisfactory in-game test results. |
+| `0.5.0–0.5.3` | Reintroduction of underground generation, cave improvements, and terrain cleanup. |
+| `0.5.4` | Generation foundation and adaptive village foundations. |
+| `0.6.0` | First Radiant edition featuring original structures. |
+| `0.5.5+compat.2` / `0.6.1+compat.2` | External structure adaptation, placement improvements, Cache and Secret updates, and compatibility testing. |
 
-Chaque révision testable reçoit un identifiant de version distinct. Les versions `0.x` sont des versions de développement ; la `1.0` correspondra au premier jalon considéré comme abouti.
+Every testable revision receives a distinct version identifier. Versions `0.x` are development releases; `1.0` will mark the first milestone considered complete.
 
-## Développement et compilation
+## Development and Building
 
 ### Architecture
 
-- **Mod ID :** `radiant_isles`
-- **Langage :** Java
-- **Plateforme :** Fabric
-- **Build :** Gradle et Fabric Loom
-- **Moteur de génération :** commun aux éditions Generation et Radiant
-- **Ressources de structures :** templates NBT, règles de placement et tables de loot JSON
+- **Mod ID:** `radiant_isles`
+- **Language:** Java
+- **Platform:** Fabric
+- **Build system:** Gradle and Fabric Loom
+- **World generation engine:** shared by the Generation and Radiant editions
+- **Structure resources:** NBT templates, placement rules, and JSON loot tables
 
-Le moteur commun permet de faire bénéficier les deux éditions des améliorations du WorldGen sans maintenir deux générateurs indépendants. Les fonctionnalités et ressources propres à Radiant sont séparées de la base Generation.
+The shared engine allows both editions to benefit from world generation improvements without maintaining two independent generators. Radiant-specific features and resources are kept separate from the Generation foundation.
 
-### Compiler depuis les sources
+### Building from Source
 
-Installer le JDK 25 et ouvrir le dossier source de l'édition souhaitée contenant le Gradle Wrapper.
+Install JDK 25 and open the source directory of your chosen edition containing the Gradle Wrapper.
 
-Sous Windows (PowerShell) :
+On Windows (PowerShell):
 
 ```powershell
 .\gradlew.bat build
 ```
 
-Sous Linux ou macOS :
+On Linux or macOS:
 
 ```bash
 chmod +x gradlew
 ./gradlew build
 ```
 
-Les JAR produits par un build réussi se trouvent normalement dans `build/libs/`.
+JAR files produced by a successful build are normally located in `build/libs/`.
 
-La configuration exacte des dépendances est définie par les fichiers Gradle de la révision utilisée. Les JAR de test de `compat.2` ont été assemblés avec le JDK 25 et chargés par Fabric ; le rapport de cette révision n'atteste pas l'exécution d'un build Loom complet.
+The exact dependency configuration is defined by the Gradle files of the revision being used. The `compat.2` test JARs were assembled using JDK 25 and loaded by Fabric; the report for this revision does not confirm that a complete Loom build was performed.
 
-### Tester la génération
+### Testing World Generation
 
-Créer un monde neuf avec le preset Radiant Isles et noter sa seed. Activer les commandes si nécessaire, puis utiliser le mode Spectateur pour explorer les îles à différentes altitudes.
+Create a new world using the Radiant Isles preset and record its seed. Enable commands if necessary, then use Spectator mode to explore islands at different altitudes.
 
 ```mcfunction
 /locate structure #minecraft:village
@@ -274,38 +274,38 @@ Créer un monde neuf avec le preset Radiant Isles et noter sa seed. Activer les 
 /locate structure minecraft:mansion
 ```
 
-Le déterminisme des îles a été contrôlé sur cinq seeds et 45 régions, avec différents ordres de traitement des régions. Ce contrôle ne couvre pas tous les ordres possibles de génération des structures.
+Island generation determinism was checked across five seeds and 45 regions, using different region processing orders. This check does not cover every possible structure generation order.
 
-## Problèmes connus
+## Known Issues
 
-- Certaines structures rares, notamment les manoirs, restent difficiles à trouver ; leur fréquence effective n'est pas encore validée.
-- La cible de fréquence des villages n'est pas encore démontrée pour l'ensemble des mods de structures.
-- La commande `/locate` peut être lente avec certains packs externes, notamment CTOV.
-- Des anomalies mineures de terrain ont été signalées : plaques rectangulaires de matériaux, végétation clairsemée sous les îles superposées et petits trous dans certaines parois de grottes. Leur état reste à vérifier sur les dernières révisions.
-- Les mods qui remplacent la génération de l'Overworld peuvent entrer en conflit avec le preset Radiant Isles.
-- Les mises à jour du générateur peuvent créer des transitions visibles entre anciens et nouveaux chunks.
+- Certain rare structures, particularly woodland mansions, remain difficult to find; their actual generation frequency has not yet been validated.
+- The village frequency target has not yet been demonstrated across all structure mods.
+- The `/locate` command can be slow with certain external packs, particularly CTOV.
+- Minor terrain anomalies have been reported: rectangular patches of materials, sparse vegetation beneath overlapping islands, and small holes in some cave walls. Their status still needs to be verified in the latest revisions.
+- Mods that replace Overworld generation may conflict with the Radiant Isles preset.
+- Generator updates may create visible transitions between old and newly generated chunks.
 
-## Contribuer
+## Contributing
 
-Les retours de test, suggestions et rapports de bugs sont les bienvenus dans l'onglet **Issues** du dépôt.
+Testing feedback, suggestions, and bug reports are welcome in the repository's **Issues** section.
 
-Pour faciliter la reproduction d'un problème, indiquer si possible :
+To make a problem easier to reproduce, please include the following whenever possible:
 
-- L'édition et la version exacte de Radiant Isles.
-- La version de Minecraft, Java, Fabric Loader et Fabric API.
-- La liste des autres mods et datapacks installés.
-- La seed du monde et les coordonnées du problème (X, Y, Z).
-- Les étapes permettant de reproduire le problème.
-- Une capture d'écran, le fichier `latest.log` ou un rapport de crash, après retrait des éventuelles informations personnelles.
+- The edition and exact version of Radiant Isles.
+- Your Minecraft, Java, Fabric Loader, and Fabric API versions.
+- A list of other installed mods and datapacks.
+- The world seed and coordinates of the issue (X, Y, Z).
+- Steps to reproduce the issue.
+- A screenshot, `latest.log` file, or crash report, with any personal information removed.
 
-Les propositions de contribution au code et de nouvelles structures peuvent également être discutées via les Issues, dans le respect des conditions de licence du projet.
+Proposed code contributions and new structures can also be discussed through Issues, subject to the project's licensing terms.
 
-## Licence
+## License
 
-Les conditions de licence et de redistribution restent à préciser par l'auteur du projet. La publication du code sur GitHub ne constitue pas, à elle seule, une autorisation de réutilisation ou de redistribution.
+Licensing and redistribution terms have yet to be specified by the project author. Publishing source code on GitHub does not, by itself, grant permission to reuse or redistribute it.
 
-Minecraft appartient à ses ayants droit. *Radiant* est une œuvre de Tony Valente. Radiant Isles est un projet indépendant et non affilié.
+Minecraft belongs to its respective rights holders. *Radiant* is a work by Tony Valente. Radiant Isles is an independent, unaffiliated project.
 
 ---
 
-**Radiant Isles — Un nouveau monde, au-delà de l'horizon.**
+**Radiant Isles — A new world, beyond the horizon.**
