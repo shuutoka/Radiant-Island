@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "radiant_isles",
+  "version": "${version}",
+  "name": "Radiant Isles Radiant",
+  "description": "Monde Overworld procédural d'îles volantes et d'archipels.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "fr.lotaku.radiantisles.RadiantIslesMod"
+    ]
+  },
+  "mixins": [
+    "radiant_isles.mixins.json", "radiant_sites.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.168.0"
+  }
+}

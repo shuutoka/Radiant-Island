@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "radiant_isles:pond",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 22,
+    "separation": 7,
+    "salt": 565404
+  }
+}

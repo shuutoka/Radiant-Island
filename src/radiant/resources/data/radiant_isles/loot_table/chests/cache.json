@@ -1,0 +1,330 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:blaze_powder",
+          "weight": 100,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:rotten_flesh",
+          "weight": 90,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "weight": 100,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:brown_mushroom",
+          "weight": 85,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 15
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:red_mushroom",
+          "weight": 85,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 15
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:suspicious_stew",
+          "weight": 65,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:suspicious_stew_effects": [
+                {
+                  "duration": 140,
+                  "id": "minecraft:regeneration"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 35
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glass_bottle",
+          "weight": 100,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "weight": 100,
+          "modifier": {
+            "type": "minecraft:set_components",
+            "components": {
+              "minecraft:potion_contents": {
+                "potion": "minecraft:water"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bundle",
+          "weight": 45
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 55
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "weight": 50
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 50
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "weight": 25,
+          "modifier": {
+            "type": "minecraft:set_random_potion",
+            "options": [
+              "minecraft:swiftness",
+              "minecraft:long_swiftness",
+              "minecraft:strong_swiftness",
+              "minecraft:slowness",
+              "minecraft:long_slowness",
+              "minecraft:strong_slowness",
+              "minecraft:leaping",
+              "minecraft:long_leaping",
+              "minecraft:strong_leaping",
+              "minecraft:strength",
+              "minecraft:long_strength",
+              "minecraft:strong_strength",
+              "minecraft:healing",
+              "minecraft:strong_healing",
+              "minecraft:harming",
+              "minecraft:strong_harming",
+              "minecraft:poison",
+              "minecraft:long_poison",
+              "minecraft:strong_poison",
+              "minecraft:regeneration",
+              "minecraft:long_regeneration",
+              "minecraft:strong_regeneration",
+              "minecraft:fire_resistance",
+              "minecraft:long_fire_resistance",
+              "minecraft:water_breathing",
+              "minecraft:long_water_breathing",
+              "minecraft:night_vision",
+              "minecraft:long_night_vision",
+              "minecraft:invisibility",
+              "minecraft:long_invisibility",
+              "minecraft:weakness",
+              "minecraft:long_weakness",
+              "minecraft:slow_falling",
+              "minecraft:long_slow_falling",
+              "minecraft:luck"
+            ]
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 75
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lingering_potion",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_random_potion",
+            "options": [
+              "minecraft:swiftness",
+              "minecraft:long_swiftness",
+              "minecraft:strong_swiftness",
+              "minecraft:slowness",
+              "minecraft:long_slowness",
+              "minecraft:strong_slowness",
+              "minecraft:leaping",
+              "minecraft:long_leaping",
+              "minecraft:strong_leaping",
+              "minecraft:strength",
+              "minecraft:long_strength",
+              "minecraft:strong_strength",
+              "minecraft:healing",
+              "minecraft:strong_healing",
+              "minecraft:harming",
+              "minecraft:strong_harming",
+              "minecraft:poison",
+              "minecraft:long_poison",
+              "minecraft:strong_poison",
+              "minecraft:regeneration",
+              "minecraft:long_regeneration",
+              "minecraft:strong_regeneration",
+              "minecraft:fire_resistance",
+              "minecraft:long_fire_resistance",
+              "minecraft:water_breathing",
+              "minecraft:long_water_breathing",
+              "minecraft:night_vision",
+              "minecraft:long_night_vision",
+              "minecraft:invisibility",
+              "minecraft:long_invisibility",
+              "minecraft:weakness",
+              "minecraft:long_weakness",
+              "minecraft:slow_falling",
+              "minecraft:long_slow_falling",
+              "minecraft:luck"
+            ]
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 92
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 8,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 92
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "radiant_isles:cache",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 19,
+    "separation": 6,
+    "salt": 565401
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:lerp",
+  "alpha": {
+    "type": "minecraft:gradient",
+    "axis": "y",
+    "from_coordinate": -64,
+    "to_coordinate": -40,
+    "from_value": 0.0,
+    "to_value": 1.0
+  },
+  "first": 0.1171875,
+  "second": {
+    "type": "minecraft:lerp",
+    "alpha": {
+      "type": "minecraft:gradient",
+      "axis": "y",
+      "from_coordinate": 240,
+      "to_coordinate": 256,
+      "from_value": 1.0,
+      "to_value": 0.0
+    },
+    "first": -0.078125,
+    "second": "minecraft:overworld/sloped_cheese"
+  }
+}
