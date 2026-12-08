@@ -1,0 +1,9 @@
+Only in radiant-isles-radiant-0.6.1: CHANGED_FILES.txt
+Files radiant-isles-radiant-0.6.0/CHANGELOG.md and radiant-isles-radiant-0.6.1/CHANGELOG.md differ
+Only in radiant-isles-radiant-0.6.1: COMPATIBILITY.md
+Files radiant-isles-radiant-0.6.0/README.md and radiant-isles-radiant-0.6.1/README.md differ
+Files radiant-isles-radiant-0.6.0/gradle.properties and radiant-isles-radiant-0.6.1/gradle.properties differ
+Files radiant-isles-radiant-0.6.0/src/main/java/fr/lotaku/radiantisles/world/IslandStructurePlacement.java and radiant-isles-radiant-0.6.1/src/main/java/fr/lotaku/radiantisles/world/IslandStructurePlacement.java differ
+Files radiant-isles-radiant-0.6.0/src/radiant/java/fr/lotaku/radiantisles/world/SitePlanner.java and radiant-isles-radiant-0.6.1/src/radiant/java/fr/lotaku/radiantisles/world/SitePlanner.java differ
+Files radiant-isles-radiant-0.6.0/src/radiant/resources/data/radiant_isles/structure/cache.nbt and radiant-isles-radiant-0.6.1/src/radiant/resources/data/radiant_isles/structure/cache.nbt differ
+Files radiant-isles-radiant-0.6.0/src/radiant/resources/data/radiant_isles/structure/variants/cache_mirror.nbt and radiant-isles-radiant-0.6.1/src/radiant/resources/data/radiant_isles/structure/variants/cache_mirror.nbt differ

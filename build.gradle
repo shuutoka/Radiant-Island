@@ -1,0 +1,73 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+def generationOnly = providers.gradleProperty('edition').getOrElse('radiant') == 'generation'
+version = generationOnly ? project.generation_version : project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = generationOnly ? "radiant-isles-generation" : project.archives_base_name
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    compileOnly "io.github.llamalad7:mixinextras-common:0.5.5"
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+// No test framework required. Exercises the compiled production index on Minecraft's classpath.
+tasks.register('worldgenChecks', JavaExec) {
+    group = 'verification'
+    description = 'Checks island geometry, distribution, hydrology and reproducibility'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'fr.lotaku.radiantisles.world.WorldgenChecks'
+    enableAssertions = true
+    maxHeapSize = '1G'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('worldgenChecks')
+}
+if (!generationOnly) {
+    sourceSets.main.java.srcDir("src/radiant/java")
+    sourceSets.main.resources.srcDir("src/radiant/resources")
+} else {
+    processResources {
+        inputs.property 'edition', 'generation'
+        doLast {
+            def metadata = new File(destinationDir, 'fabric.mod.json')
+            def doc = new groovy.json.JsonSlurper().parse(metadata)
+            doc.name = 'Radiant Isles Generation'
+            doc.mixins = ['radiant_isles.mixins.json']
+            metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(doc))
+        }
+    }
+}
