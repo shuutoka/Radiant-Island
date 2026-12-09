@@ -1,5 +1,7 @@
 package fr.lotaku.radiantisles.world;
 
+import net.minecraft.world.level.ChunkPos;
+
 import static fr.lotaku.radiantisles.world.IslandGeometry.*;
 
 import com.google.common.cache.Cache;
@@ -42,6 +44,8 @@ final class IslandField {
 
     /** All entries are pure; eviction or parallel requests cannot alter the result. */
     static final class Index {
+        IslandBiomeCatalog catalog=IslandBiomeCatalog.EMPTY;
+        net.minecraft.resources.Identifier biome(Island i){return catalog.select(i,i.biomeId(),false,0);}
         final long seed;
         final int offsetX, offsetZ;
         final VanillaIslandTopography topography;
@@ -54,6 +58,7 @@ final class IslandField {
         private final Cache<PairKey, RejectionReason> pairResults = cache(32_768);
         private final Cache<Candidate, RejectionReason> decisions = cache(18_000);
         private final Cache<Long, List<Island>> acceptedTiles = cache(2_048);
+        private final Cache<Long, java.util.Set<net.minecraft.resources.Identifier>> nearbyVillageBiomes=cache(4096);
         private final Cache<Long, Boolean> groundChunks = cache(8_192);
         private final Cache<Long, List<BiomeFootprint>> mapQuarts = cache(32_768);
         private final Cache<Long, ChunkGeometry> chunks = cache(768);
@@ -216,7 +221,7 @@ final class IslandField {
                     var i = candidate.island();
                     if (i.size().ordinal() >= minimum.ordinal() && i.centerX() >= x0 && i.centerX() <= x1
                             && i.centerZ() >= z0 && i.centerZ() <= z1 && cellX(i.centerX()) == gx && cellZ(i.centerZ()) == gz
-                            && allowedBiomes.contains(i.biomeId())
+                            && allowedBiomes.contains(biome(i))
                             && decision(candidate) == RejectionReason.NONE) result.add(i);
                 }
             }
@@ -244,9 +249,41 @@ final class IslandField {
         boolean couldHaveBiome(int x, int z, java.util.Set<net.minecraft.resources.Identifier> allowedBiomes) {
             for (var candidate : footprint(cellX(x), cellZ(z))) {
                 var island = candidate.island();
-                if (allowedBiomes.contains(island.biomeId()) && island.mightReach(x, z, 0)) return true;
+                if (allowedBiomes.contains(biome(island)) && island.mightReach(x, z, 0)) return true;
             }
             return false;
+        }
+
+        boolean mightHaveVillageBiome(ChunkPos pos, java.util.Set<net.minecraft.resources.Identifier> allowed) {
+            // Reserve room for a displaced Jigsaw anchor and biome quart sampling.
+            // Raw candidates intentionally include rejected islands: only a certain negative is useful.
+            var possible=memo(nearbyVillageBiomes,key(pos.x(),pos.z()),()->{
+                var result=new java.util.HashSet<net.minecraft.resources.Identifier>();
+                int x0=pos.getMinBlockX()-32,z0=pos.getMinBlockZ()-32;
+                int x1=pos.getMaxBlockX()+32,z1=pos.getMaxBlockZ()+32;
+                for(int gx=cellX(x0);gx<=cellX(x1);gx++)for(int gz=cellZ(z0);gz<=cellZ(z1);gz++){
+                    for(var candidate:footprint(gx,gz)){
+                        var i=candidate.island();
+                        if(intersects(i,x0,z0,x1,z1))result.add(biome(i));
+                    }
+                }
+                return java.util.Set.copyOf(result);
+            });
+            return !java.util.Collections.disjoint(possible,allowed);
+        }
+
+        IslandColumn hostSurface(int x,int z,java.util.function.Predicate<IslandColumn> allow){
+            var cols=columns(x,z);
+            IslandColumn best=null;double score=Double.NEGATIVE_INFINITY;
+            for(var c:cols){
+                if(!allow.test(c))continue;
+                boolean clear=true;
+                for(var up:cols)if(up.topY()>c.topY() && (up.island().equals(c.island()) || up.bottomY()-c.topY()<18)){clear=false;break;}
+                if(!clear)continue;
+                var i=c.island();double inset=(1-i.surfaceRadialDistance(x,z))*Math.min(i.radiusX(),i.radiusZ());
+                if(inset>score || inset==score && best!=null && c.topY()>best.topY()){best=c;score=inset;}
+            }
+            return best;
         }
 
         boolean mayHaveTerrain(int chunkX, int chunkZ) {

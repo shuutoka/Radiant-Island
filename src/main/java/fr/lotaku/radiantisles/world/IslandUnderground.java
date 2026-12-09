@@ -12,6 +12,8 @@ import net.minecraft.world.level.levelgen.synth.Noise;
 /** Subtract only from an accepted interval. Stored geometry/structure support always denotes the host rock envelope. */
 final class IslandUnderground {
     static final int AIR=1,WATER=2,LAVA=3;
+    static final int SULFUR=4,CINNABAR=5;
+    private final Noise sulfurGradient;
     private final Noise cheese,sa,sb,na,nb;
     private final Cache<Long,Line> lattice=CacheBuilder.newBuilder().maximumSize(2048).build();
     private final Cache<Island,Optional<Pool>> pools=CacheBuilder.newBuilder().maximumSize(1024).build();
@@ -20,6 +22,7 @@ final class IslandUnderground {
     IslandUnderground(RandomState r){this(r,null);}
     IslandUnderground(RandomState r,net.minecraft.world.level.levelgen.densityfunction.DensitySampler noodle){
         this.noodle=noodle;
+        sulfurGradient=r.getOrCreateNoise(Noises.SULFUR_CAVE_GRADIENT);
         cheese=r.getOrCreateNoise(Noises.CAVE_CHEESE);
         sa=r.getOrCreateNoise(Noises.SPAGHETTI_3D_1); sb=r.getOrCreateNoise(Noises.SPAGHETTI_3D_2);
         na=r.getOrCreateNoise(Noises.NOODLE_RIDGE_A); nb=r.getOrCreateNoise(Noises.NOODLE_RIDGE_B);
@@ -95,6 +98,19 @@ final class IslandUnderground {
         byte[] out=new byte[thick+1];
         boolean surface=fault<1.9 && surfaceFault(c,x,z);
         int ceiling=surface?top:top-roof; // keep buildable ground and perched surface water intact
+        // A connected part of the seeded main gallery, never a freestanding round hole.
+        // On the rim suppress unconnected perforations in a two-block rock skin.
+        boolean rim=i.surfaceRadialDistance(x,z)>.76;
+        boolean dry=c.topY()==top && IslandWaters.plan(i)==null;
+        long entryRoll=i.noiseSeed()>>>11;
+        boolean portal=dry && route!=null && route.mainWidth()>1.05
+                && (entryRoll&3)==0 && Math.abs(route.along())>.48
+                && ((entryRoll&8)==0)==(route.along()>0);
+        IslandColumn[] neighbors=null;
+        if(rim && !surface){
+            neighbors=new IslandColumn[]{field.columnOn(i,x-2,z),field.columnOn(i,x+2,z),
+                field.columnOn(i,x,z-2),field.columnOn(i,x,z+2)};
+        }
         var corners=new Corners(line(a,k),line(a+1,k),line(a,k+1),line(a+1,k+1),u,v);
         Node below=corners.at(bottom>>2);
         for(int by=bottom>>2;by<=(ceiling>>2);by++){
@@ -109,9 +125,13 @@ final class IslandUnderground {
                 double f=(y&3)*.25;
                 double n=Math.max(Math.abs(lerp(below.n,above.n,f)),Math.abs(lerp(below.m,above.m,f)));
                 // Only the planned main gallery may pierce the three-block underside.
-                boolean mouth=(i.noiseSeed()&7)==1 && route!=null && route.tunnel()>2.2
-                    && Math.abs(y-route.y())<route.tunnel();
+                boolean mouth=portal && Math.abs(y-route.y())<route.mainWidth()*(.83+.18*Math.cos(y*.57+x*.13-z*.19));
                 if(t<3 && !mouth)continue;
+                if(neighbors!=null && !mouth){
+                    boolean wall=false;
+                    for(var neighbor:neighbors)if(neighbor==null||y<neighbor.bottomY()||y>neighbor.groundY()){wall=true;break;}
+                    if(wall)continue;
+                }
                 double strength=Math.min(1,Math.min(thick/44.,Math.min((cover-roof+1)/6.,(t+1)/6.)));
                 if(surface && cover<9 || (noodle==null || tier==2 ? n<.048*strength : lerp(below.vanilla,above.vanilla,f)<0 && strength>.55) || mouth ||
                     route!=null && strength>.35 && route.open(y,lerp(below.chamber,above.chamber,f),lerp(below.a,above.a,f)) ||
@@ -121,6 +141,17 @@ final class IslandUnderground {
                     out[t]=AIR;
             }
             below=above;
+        }
+        // The vanilla 26.3 sulfur gradient, applied only to the skin of a real cavity.
+        boolean sulfur=false;
+        for(int r=0;r<CaveRegions.count(i);r++)if(CaveRegions.sulfurTicket(i,r)){sulfur=true;break;}
+        if(sulfur)for(int t=2;t+2<out.length;t++){
+            if(out[t]!=0 || !(out[t-1]==AIR || out[t+1]==AIR || out[t-1]==WATER || out[t+1]==WATER))continue;
+            int y=bottom+t;
+            if(y>=32||top-y<24 || !CaveRegions.sulfurTicket(i,CaveRegions.region(i,x,y,z)))continue;
+            double n=sulfurGradient.get(x,y,z);
+            if(n>=0 && n<=.4)out[t]=SULFUR;
+            else if(n>.4 || n>=-.4 && n<=-.1)out[t]=CINNABAR;
         }
         return out;
     }

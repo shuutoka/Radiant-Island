@@ -36,16 +36,19 @@ abstract class StructureCheckMixin {
 
     @WrapMethod(method = "canCreateStructure")
     private boolean radiant$measurePrediction(ChunkPos pos, Structure structure, Operation<Boolean> original) {
-        if (!WorldgenTrace.active()) return original.call(pos, structure);
+        java.util.function.Supplier<Boolean> query=()->original.call(pos,structure);
+        java.util.function.Supplier<Boolean> scoped=chunkGenerator instanceof IslandChunkGenerator islands
+                ? ()->islands.projectStructure(structure,pos,query):query;
+        if (!WorldgenTrace.active()) return scoped.get();
         long start = System.nanoTime();
-        try { return original.call(pos, structure); }
+        try { return scoped.get(); }
         finally { WorldgenTrace.sample(WorldgenTrace.Phase.PREDICTION, start); }
     }
 
     // Vanilla examines already loaded/saved starts before entering this method.
     @Inject(method = "canCreateStructure", at = @At("HEAD"), cancellable = true)
     private void radiant$skipVoid(ChunkPos pos, Structure structure, CallbackInfoReturnable<Boolean> callback) {
-        if (chunkGenerator instanceof IslandChunkGenerator islands && !islands.couldHostStructure(pos)) {
+        if (chunkGenerator instanceof IslandChunkGenerator islands && (!islands.couldHostVillageBiome(pos,structure) || !islands.couldHostStructure(pos))) {
             callback.setReturnValue(false);
         }
     }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "radiant_isles",
   "version": "${version}",
-  "name": "Radiant Isles Radiant",
+  "name": "Radiant Isles — Vanilla",
   "description": "Monde Overworld procédural d'îles volantes et d'archipels.",
   "license": "All-Rights-Reserved",
   "environment": "*",
@@ -12,7 +12,7 @@
     ]
   },
   "mixins": [
-    "radiant_isles.mixins.json", "radiant_sites.mixins.json"
+    "radiant_isles.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.20.1",

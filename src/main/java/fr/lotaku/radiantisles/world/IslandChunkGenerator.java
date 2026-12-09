@@ -69,7 +69,8 @@ public final class IslandChunkGenerator extends ChunkGenerator {
             BiomeSource.CODEC.fieldOf("biome_source").forGetter(generator -> generator.serializedBiomeSource),
             BiomeSource.CODEC.fieldOf("void_biome_source").forGetter(generator -> generator.serializedVoidBiomeSource),
             DensityFunction.REFERENCE_CODEC.fieldOf("terrain_density").forGetter(generator -> generator.terrainDensity.orElseThrow()),
-            DensityFunction.REFERENCE_CODEC.optionalFieldOf("noodle_density").forGetter(generator -> generator.noodleDensity)
+            DensityFunction.REFERENCE_CODEC.optionalFieldOf("noodle_density").forGetter(generator -> generator.noodleDensity),
+            Biome.LIST_CODEC.optionalFieldOf("island_biomes").forGetter(g->g.islandBiomes)
     ).apply(instance, IslandChunkGenerator::volume));
 
     private static final Logger LOGGER = LoggerFactory.getLogger("radiant_isles/worldgen");
@@ -88,25 +89,26 @@ public final class IslandChunkGenerator extends ChunkGenerator {
     private final BiomeSource serializedVoidBiomeSource;
     private final Optional<Holder<DensityFunction>> terrainDensity;
     private final Optional<Holder<DensityFunction>> noodleDensity;
+    private final Optional<net.minecraft.core.HolderSet<Biome>> islandBiomes;
     private final boolean volumetric;
     private final WorldSeedState layoutSeed;
 
     private IslandChunkGenerator(BiomeSource biomeSource, BiomeSource voidBiomeSource,
                                  Optional<Holder<DensityFunction>> terrainDensity) {
-        this(biomeSource, voidBiomeSource, terrainDensity, false, new WorldSeedState(),Optional.empty());
+        this(biomeSource, voidBiomeSource, terrainDensity, false, new WorldSeedState(),Optional.empty(),Optional.empty());
     }
 
-    private static IslandChunkGenerator volume(BiomeSource biomes, BiomeSource voidBiome, Holder<DensityFunction> density,Optional<Holder<DensityFunction>> noodle) {
-        return new IslandChunkGenerator(biomes, voidBiome, Optional.of(density), true, new WorldSeedState(),noodle);
+    private static IslandChunkGenerator volume(BiomeSource biomes, BiomeSource voidBiome, Holder<DensityFunction> density,Optional<Holder<DensityFunction>> noodle,Optional<net.minecraft.core.HolderSet<Biome>> pool) {
+        return new IslandChunkGenerator(biomes, voidBiome, Optional.of(density), true, new WorldSeedState(),noodle,pool);
     }
 
     private IslandChunkGenerator(BiomeSource biomeSource, BiomeSource voidBiomeSource,
-                                 Optional<Holder<DensityFunction>> terrainDensity, boolean volumetric, WorldSeedState layoutSeed,Optional<Holder<DensityFunction>> noodle) {
-        super(new IslandBiomeSource(biomeSource, voidBiomeSource, layoutSeed), IslandChunkGenerator::generationSettings);
+                                 Optional<Holder<DensityFunction>> terrainDensity, boolean volumetric, WorldSeedState layoutSeed,Optional<Holder<DensityFunction>> noodle,Optional<net.minecraft.core.HolderSet<Biome>> pool) {
+        super(new IslandBiomeSource(biomeSource, voidBiomeSource, layoutSeed,pool), IslandChunkGenerator::generationSettings);
         this.serializedBiomeSource = biomeSource;
         this.serializedVoidBiomeSource = voidBiomeSource;
         this.terrainDensity = terrainDensity;
-        this.noodleDensity=noodle;
+        this.noodleDensity=noodle; this.islandBiomes=pool;
         this.volumetric = volumetric;
         this.layoutSeed = layoutSeed;
     }
@@ -189,6 +191,14 @@ public final class IslandChunkGenerator extends ChunkGenerator {
         return terrainDensity.isPresent() ? "height-r044" : "classic-r043";
     }
 
+    private volatile java.util.Map<net.minecraft.world.level.levelgen.structure.Structure,
+            Set<Identifier>> villageBiomes=java.util.Map.of();
+
+    public boolean couldHostVillageBiome(ChunkPos pos, net.minecraft.world.level.levelgen.structure.Structure type) {
+        var allowed=villageBiomes.get(type);
+        return allowed==null || layoutSeed.index().mightHaveVillageBiome(pos,allowed);
+    }
+
     @Override
     public ChunkGeneratorStructureState createState(
             HolderLookup<StructureSet> structureSets,
@@ -205,13 +215,24 @@ public final class IslandChunkGenerator extends ChunkGenerator {
             this.layoutSeed.set(seed, terrainDensity.map(holder ->
                     new VanillaIslandTopography(randomState, holder.value())).orElse(null), null);
         }
+        layoutSeed.index().catalog=islandBiomes.map(IslandBiomeCatalog::new).orElse(IslandBiomeCatalog.EMPTY);
         LOGGER.info("Radiant Isles worldgen: mod={} engine={} generator={} density={}",
                 RadiantIslesMod.VERSION, engineId(),
                 volumetric ? "radiant_isles:volume_islands" : "radiant_isles:floating_islands",
                 terrainDensity.map(holder -> holder.unwrapKey().map(key -> key.identifier().toString()).orElse("<inline>"))
                         .orElse("none"));
         this.cachedStarterSpawnPosition = null;
-        var placements = IslandStructurePlacement.configure(structureSets.listElements().toList(), layoutSeed.index());
+        var sets=structureSets.listElements().toList();
+        var villages=new java.util.IdentityHashMap<net.minecraft.world.level.levelgen.structure.Structure, Set<Identifier>>();
+        for(var set:sets)for(var entry:set.value().structures()){
+            var h=entry.structure();
+            if(IslandStructurePlacement.isVillage(h))villages.computeIfAbsent(h.value(), v->v.biomes().stream()
+                .flatMap(b->b.unwrapKey().stream()).map(k->k.identifier()).collect(java.util.stream.Collectors.toUnmodifiableSet()));
+        }
+        // Some registries use direct holders without keys. In that case the cheap rejection cannot prove absence.
+        villages.values().removeIf(Set::isEmpty);
+        villageBiomes=java.util.Collections.unmodifiableMap(villages);
+        var placements = IslandStructurePlacement.configure(sets, layoutSeed.index());
         // Keep the normal state's ring seed equal to the world seed (the flat factory uses zero).
         return fr.lotaku.radiantisles.mixin.StructureStateAccess.radiant$create(randomState, biomeSource,
                 seed, getOrigin(randomState), seed, placements.stream()
@@ -284,6 +305,46 @@ public final class IslandChunkGenerator extends ChunkGenerator {
                                 index.originDetails(island));
             }
         };
+    }
+
+    private final ThreadLocal<BlockPos> waterProjection=new ThreadLocal<>();
+    public BlockPos takeLowerWaterProjection(BlockPos origin){
+        var at=waterProjection.get();
+        if(at==null||at.getX()!=origin.getX()||at.getZ()!=origin.getZ())return null;
+        waterProjection.remove();return at;
+    }
+    public void withLowerWaterProjection(BlockPos at,Runnable continuation){
+        var previous=waterProjection.get();waterProjection.set(at);
+        try{continuation.run();}finally{if(previous==null)waterProjection.remove();else waterProjection.set(previous);}
+    }
+
+    public void decorateLowerSurface(net.minecraft.world.level.levelgen.placement.PlacementContext ctx,
+            BlockPos origin,net.minecraft.world.level.levelgen.placement.PlacedFeature feature,
+            java.util.function.Consumer<BlockPos> next) {
+        int x=origin.getX(),z=origin.getZ();
+        var columns=layoutSeed.index().columns(x,z);
+        if(columns.size()<2)return;
+        IslandColumn chosen=null; long best=0;
+        for(var lower:columns){
+            if(lower.topY()!=lower.groundY())continue;
+            int ceiling=Integer.MAX_VALUE;boolean same=false;
+            for(var upper:columns){
+                if(upper.bottomY()<=lower.topY())continue;
+                if(upper.island().equals(lower.island()))same=true;
+                ceiling=Math.min(ceiling,upper.bottomY());
+            }
+            if(same||ceiling==Integer.MAX_VALUE||ceiling-lower.topY()<12)continue;
+            var at=new BlockPos(x,lower.topY()+1,z);
+            var level=ctx.getLevel();
+            if(!level.isEmptyBlock(at)||!level.isEmptyBlock(at.above())
+                    || !level.getBlockState(at.below()).isSolid())continue;
+            var steps=level.getBiome(at).value().getGenerationSettings().features();
+            int veg=net.minecraft.world.level.levelgen.GenerationStep.Decoration.VEGETAL_DECORATION.ordinal();
+            if(steps.size()<=veg || steps.get(veg).stream().noneMatch(h->h.value()==feature))continue;
+            long score=coordinateHash(lower.island().noiseSeed(),x,z);
+            if(chosen==null||Long.compareUnsigned(score,best)>0){chosen=lower;best=score;}
+        }
+        if(chosen!=null)next.accept(new BlockPos(x,chosen.topY()+1,z));
     }
 
     @Override
@@ -384,9 +445,19 @@ public final class IslandChunkGenerator extends ChunkGenerator {
         return IslandStructureSupport.homes(start);
     }
 
+    private final ThreadLocal<Island> projectedHost=new ThreadLocal<>();
+    public <T> T projectStructure(net.minecraft.world.level.levelgen.structure.Structure type, ChunkPos pos, java.util.function.Supplier<T> generate){
+        if(type.step()!=net.minecraft.world.level.levelgen.GenerationStep.Decoration.SURFACE_STRUCTURES)return generate.get();
+        var index=layoutSeed.index();int x=pos.getMiddleBlockX(),z=pos.getMiddleBlockZ();
+        if(index.columns(x,z).size()<2)return generate.get();
+        var host=index.hostSurface(x,z,c->type.biomes().stream().anyMatch(b->b.is(index.biome(c.island()))));
+        if(host==null)return generate.get();
+        var previous=projectedHost.get();projectedHost.set(host.island());
+        try{return generate.get();}finally{if(previous==null)projectedHost.remove();else projectedHost.set(previous);}
+    }
     public int villageRadius(ChunkPos pos) {
         int x = pos.getMiddleBlockX(), z = pos.getMiddleBlockZ();
-        return layoutSeed.index().columns(x, z).stream()
+        return layoutSeed.index().columns(x, z).stream().filter(c->projectedHost.get()==null||projectedHost.get().equals(c.island()))
                 .max(java.util.Comparator.comparingInt(IslandColumn::topY))
                 .map(column -> {
                     var island = column.island();
@@ -444,7 +515,7 @@ public final class IslandChunkGenerator extends ChunkGenerator {
         return level.getBiomeManager().withDifferentSource((qx, qy, qz) -> {
             var chunk = level.getChunkSource().getChunkNow(Math.floorDiv(qx, 4), Math.floorDiv(qz, 4));
             if (chunk != null) return chunk.getNoiseBiome(qx, qy, qz);
-            var key = habitat(qx,qy,qz, index.previewQuart(qx,qz), index.volume != null);
+            var key = habitat(qx,qy,qz, index.previewQuart(qx,qz), index.volume != null,index.catalog);
             return key == null ? fallback : biomeLookup.biomeHolders().getOrDefault(key, fallback);
         });
     }
@@ -516,6 +587,7 @@ public final class IslandChunkGenerator extends ChunkGenerator {
         int height = level.getMinY();
         var counts = heightmap.isOpaque();
         for (var column : layoutSeed.index().columns(x, z)) {
+            if(projectedHost.get()!=null && !projectedHost.get().equals(column.island()))continue;
             int surface = column.topY();
             if(underground!=null && IslandUnderground.surfaceFault(column,x,z)){
                 var cut=caveSlice(column,x,z);
@@ -550,14 +622,24 @@ public final class IslandChunkGenerator extends ChunkGenerator {
         return new NoiseColumn(minY, states);
     }
 
+    private final net.minecraft.world.level.levelgen.WorldGenerationContext oreBand() {
+        return new net.minecraft.world.level.levelgen.WorldGenerationContext(this,LevelHeightAccessor.create(MIN_Y,GEN_DEPTH));
+    }
+    private volatile net.minecraft.world.level.levelgen.WorldGenerationContext oreBand;
+    public net.minecraft.world.level.levelgen.WorldGenerationContext oreHeightContext(){
+        var v=oreBand;
+        if(v==null)oreBand=v=oreBand();
+        return v;
+    }
+
     @Override
     public int getGenDepth() {
-        return GEN_DEPTH;
+        return islandBiomes.isPresent()?480:GEN_DEPTH;
     }
 
     @Override
     public int getMinY() {
-        return MIN_Y;
+        return islandBiomes.isPresent()?-160:MIN_Y;
     }
 
     @Override
@@ -600,15 +682,16 @@ public final class IslandChunkGenerator extends ChunkGenerator {
                 BiomeSource.CODEC.fieldOf("delegate").forGetter(source -> source.delegate),
                 BiomeSource.CODEC.fieldOf("void_biome_source").forGetter(source -> source.voidBiomeSource)
         ).apply(instance, (delegate, voidSource) ->
-                new IslandBiomeSource(delegate, voidSource, new WorldSeedState())));
+                new IslandBiomeSource(delegate, voidSource, new WorldSeedState(),Optional.empty())));
 
+        private final Optional<net.minecraft.core.HolderSet<Biome>> pool;
         private final BiomeSource delegate;
         private final BiomeSource voidBiomeSource;
         private final WorldSeedState layoutSeed;
         private volatile Map<Identifier, Holder<Biome>> resolvedHolders;
 
-        private IslandBiomeSource(BiomeSource delegate, BiomeSource voidBiomeSource, WorldSeedState layoutSeed) {
-            this.delegate = delegate;
+        private IslandBiomeSource(BiomeSource delegate, BiomeSource voidBiomeSource, WorldSeedState layoutSeed, Optional<net.minecraft.core.HolderSet<Biome>> pool) {
+            this.pool=pool; this.delegate = delegate;
             this.voidBiomeSource = voidBiomeSource;
             this.layoutSeed = layoutSeed;
         }
@@ -620,7 +703,7 @@ public final class IslandChunkGenerator extends ChunkGenerator {
 
         @Override
         protected Stream<Holder<Biome>> collectPossibleBiomes() {
-            return Stream.concat(delegate.possibleBiomes().stream(), voidBiomeSource.possibleBiomes().stream());
+            return Stream.concat(Stream.concat(delegate.possibleBiomes().stream(), voidBiomeSource.possibleBiomes().stream()),pool.stream().flatMap(s->s.stream())).distinct();
         }
 
         private Map<Identifier, Holder<Biome>> biomeHolders() {
@@ -658,7 +741,7 @@ public final class IslandChunkGenerator extends ChunkGenerator {
 
         private Holder<Biome> resolve(int quartX, int quartY, int quartZ, BiomeResolver empty) {
             var index = layoutSeed.index();
-            Identifier key = habitat(quartX,quartY,quartZ,index.previewQuart(quartX,quartZ),index.volume != null);
+            Identifier key = habitat(quartX,quartY,quartZ,index.previewQuart(quartX,quartZ),index.volume != null,index.catalog);
             if (key == null) return empty.getNoiseBiome(quartX, quartY, quartZ);
             Holder<Biome> selected = biomeHolders().get(key);
             if (selected == null) {
@@ -685,9 +768,15 @@ public final class IslandChunkGenerator extends ChunkGenerator {
     }
 
     private static final Identifier FRESH_RIVER = Identifier.withDefaultNamespace("river");
-    private static Identifier habitat(int qx,int qy,int qz,List<BiomeFootprint> footprints,boolean volume) {
+    private static Identifier habitat(int qx,int qy,int qz,List<BiomeFootprint> footprints,boolean volume, IslandBiomeCatalog catalog) {
         Island island=findIslandForBiomeCell(qy,footprints);
         if (island==null) return null;
+        if(volume && TerrainProfile.forBiome(island.biomeId())==TerrainProfile.OCEAN){
+            int shore=0,y=qy*4+2;
+            for(var foot:footprints)if(foot.island().equals(island))for(var col:foot.columns())
+                if(col.beach() && col.topY()==col.groundY() && Math.abs(y-col.topY())<=6)shore++;
+            if(shore>=8)return Identifier.withDefaultNamespace(isFrozenOcean(island.biomeId())?"snowy_beach":island.noiseSeed()%7==0?"stony_shore":"beach");
+        }
         if (volume && !TerrainProfile.forBiome(island.biomeId()).hasSurfaceWater()) {
             int y=qy*4+2, wet=0, river=0;
             for(var foot:footprints) if (foot.island().equals(island)) for(var c:foot.columns()) {
@@ -695,7 +784,7 @@ public final class IslandChunkGenerator extends ChunkGenerator {
                     wet++; if(c.riverWater()) river++;
                 }
             }
-            if(wet>=8) return river==0 && (island.noiseSeed()&3)==0 ? SWAMP_ID : FRESH_RIVER;
+            if(wet>=8) return river==0 && (island.noiseSeed()&3)==0 ? SWAMP_ID : TerrainProfile.forBiome(island.biomeId())==TerrainProfile.SNOWY ? Identifier.withDefaultNamespace("frozen_river") : FRESH_RIVER;
         }
         if(volume){
             int y=qy*4+2, depth=Integer.MAX_VALUE, covered=0;
@@ -703,10 +792,10 @@ public final class IslandChunkGenerator extends ChunkGenerator {
                 if(y>=c.bottomY()+2 && y<=c.groundY()){depth=Math.min(depth,c.groundY()-y);covered++;}
             if(covered>=8){
                 var biome=CaveRegions.biome(island,qx*4+2,y,qz*4+2,depth);
-                if(biome!=null)return biome;
+                if(biome!=null)return biome.equals(LUSH_CAVES_ID)||biome.equals(DRIPSTONE_CAVES_ID)?catalog.select(island,biome,true,CaveRegions.region(island,qx*4+2,y,qz*4+2)):biome;
             }
         }
-        return island.biomeId();
+        return catalog.select(island,island.biomeId(),false,0);
     }
 
     static Island findIslandForBiomeCell(int quartY, List<BiomeFootprint> footprints) {
@@ -747,6 +836,8 @@ public final class IslandChunkGenerator extends ChunkGenerator {
     }
     private BlockState material(int x,int y,int z,IslandColumn c,byte[] slice){
         if(slice!=null && y<=c.groundY())switch(slice[y-c.bottomY()]){
+            case IslandUnderground.SULFUR: return Blocks.SULFUR.defaultBlockState();
+            case IslandUnderground.CINNABAR: return Blocks.CINNABAR.defaultBlockState();
             case IslandUnderground.AIR: return Blocks.AIR.defaultBlockState();
             case IslandUnderground.WATER: return Blocks.WATER.defaultBlockState();
             case IslandUnderground.LAVA: return Blocks.LAVA.defaultBlockState();
@@ -773,6 +864,10 @@ public final class IslandChunkGenerator extends ChunkGenerator {
             return column.beach()?Blocks.SAND.defaultBlockState():Blocks.STONE.defaultBlockState();
         if (volumetric && depthBelowSurface == 0 && column.topY()>column.groundY() && !profile.hasSurfaceWater())
             return Blocks.GRAVEL.defaultBlockState();
+        if(depthBelowSurface==0 && column.topY()==column.groundY()){
+            var surface=layoutSeed.index().catalog.surface(column.island());
+            if(surface!=null)return surface;
+        }
         if (depthBelowSurface == 0) return surfaceBlock(column.island(), x, z, profile);
 
         if (profile == TerrainProfile.LUSH_CAVES && depthBelowSurface <= 4) {
@@ -817,6 +912,7 @@ public final class IslandChunkGenerator extends ChunkGenerator {
     }
 
     private static BlockState surfaceBlock(Island island, int x, int z, TerrainProfile profile) {
+        if(island.biomeId().getPath().equals("mushroom_fields"))return Blocks.MYCELIUM.defaultBlockState();
         if (profile == TerrainProfile.LUSH_CAVES) return Blocks.MOSS_BLOCK.defaultBlockState();
         if (profile == TerrainProfile.DRIPSTONE_CAVES) return Blocks.DRIPSTONE_BLOCK.defaultBlockState();
         if (profile == TerrainProfile.DEEP_DARK) return Blocks.SCULK.defaultBlockState();

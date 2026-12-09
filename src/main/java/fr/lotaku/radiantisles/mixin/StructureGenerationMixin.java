@@ -54,6 +54,9 @@ abstract class StructureGenerationMixin {
             islands.recordVoidStructure(type);
             return StructureStart.INVALID_START;
         }
+        if (!islands.couldHostVillageBiome(pos,structure)) {
+            return islands.validateStructureStart(structure, registry, StructureStart.INVALID_START, chunk, true, type);
+        }
         boolean[] tested = new boolean[2];
         Predicate<Holder<Biome>> observe = biome -> {
             boolean accepted = valid.test(biome);
@@ -61,8 +64,8 @@ abstract class StructureGenerationMixin {
             tested[1] |= accepted;
             return accepted;
         };
-        var start = original.call(structure, holder, level, registry, generator, biomes, sampler, random,
-                templates, seed, pos, references, height, observe);
+        var start = islands.projectStructure(structure,pos,()->original.call(structure, holder, level, registry, generator, biomes, sampler, random,
+                templates, seed, pos, references, height, observe));
         return islands.validateStructureStart(structure, registry, start, chunk, tested[0] && !tested[1], type);
     }
 }

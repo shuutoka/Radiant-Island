@@ -717,6 +717,12 @@ final class IslandGeometry {
         }
 
         static TerrainProfile forBiome(Identifier biome) {
+            switch(biome.getPath()){
+                case "flower_forest","old_growth_birch_forest","pale_garden":return FOREST;
+                case "old_growth_pine_taiga","old_growth_spruce_taiga":return TAIGA;
+                case "ice_spikes":return SNOWY; case "savanna_plateau":return SAVANNA;
+                case "bamboo_jungle":return JUNGLE; case "wooded_badlands","eroded_badlands":return BADLANDS;
+            }
             if (biome.equals(LUSH_CAVES_ID)) return LUSH_CAVES;
             if (biome.equals(DRIPSTONE_CAVES_ID)) return DRIPSTONE_CAVES;
             if (biome.equals(DEEP_DARK_ID)) return DEEP_DARK;
@@ -863,7 +869,17 @@ final class IslandGeometry {
         }
 
         Identifier biomeFromHash(long hash) {
-            return biomes.get((int) Long.remainderUnsigned(hash, biomes.size()));
+            var base=biomes.get((int) Long.remainderUnsigned(hash, biomes.size()));
+            if(ordinal()<SMALL.ordinal() || Long.remainderUnsigned(hash>>>13,9)!=0)return base;
+            String alt=switch(base.getPath()){
+                case "plains" -> "sunflower_plains"; case "forest" -> "flower_forest";
+                case "birch_forest" -> "old_growth_birch_forest"; case "dark_forest" -> "pale_garden";
+                case "taiga" -> (hash&256)==0?"old_growth_pine_taiga":"old_growth_spruce_taiga";
+                case "jungle" -> "bamboo_jungle"; case "savanna" -> "savanna_plateau";
+                case "snowy_plains" -> "ice_spikes"; case "badlands" -> (hash&256)==0?"wooded_badlands":"eroded_badlands";
+                case "ocean" -> "mushroom_fields"; default -> null;
+            };
+            return alt==null?base:Identifier.withDefaultNamespace(alt);
         }
 
         Identifier undergroundBiomeFromHash(long hash, int referenceY) {

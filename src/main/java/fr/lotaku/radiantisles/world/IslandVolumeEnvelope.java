@@ -16,7 +16,10 @@ final class IslandVolumeEnvelope {
     IslandVolumeEnvelope(Island island) {
         this.island = island;
         seed = island.noiseSeed();
-        depth = island.effectiveMaximumDepth();
+        int raw = island.effectiveMaximumDepth();
+        int width = Math.min(island.radiusX(), island.radiusZ());
+        // Taper the envelope BEFORE shaping its floor, never slice off a finished cone.
+        depth = Math.max(2, Math.min(Math.min(raw, (int)(28 + .66 * width)), island.referenceY() + 62));
         int radius = Math.min(island.radiusX(), island.radiusZ());
         broadScale = Math.max(13, radius / 2);
         fineScale = Math.max(6, radius / 6);
@@ -71,7 +74,7 @@ final class IslandVolumeEnvelope {
         double rock = valueNoise(seed ^ 0xD1B54A32D192ED03L, x, z, broadScale);
         double mass = smoothstep(clamp01((edge + 0.03) / 0.48));
         double rim=smoothstep(clamp01(reserve/.16));
-        int floor = Math.max(MIN_Y, (int) Math.floor(island.referenceY()
+        int floor = ((int) Math.floor(island.referenceY()
                 - depth * (.06+.94*rim) * Math.clamp(0.39 + 0.41 * mass + 0.23 * rock + 0.12 * weathering, 0.21, 1.0)));
         return new Section(edge, reserve, floor, island.referenceY(), depth, weathering, rock);
     }

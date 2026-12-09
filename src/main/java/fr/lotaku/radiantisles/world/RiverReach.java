@@ -77,7 +77,7 @@ final class RiverReach {
                 var p=e.getKey();var c=get.apply(p);
                 if(c==null || c.groundY()<level || c.groundY()>level+3 || c.bottomY()>level-12)return true;
                 for(var s:SIDES){var q=get.apply(p.move(s[0],s[1]));
-                    if(q==null||q.groundY()<level||q.bottomY()>level-8)return true;}
+                    if(q==null||q.groundY()<level||q.groundY()>level+6||q.bottomY()>level-8)return true;}
                 return false;
             });
             var left=new LinkedHashSet<>(mask.keySet());List<Point> largest=List.of();

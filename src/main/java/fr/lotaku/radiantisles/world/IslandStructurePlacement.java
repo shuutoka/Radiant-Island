@@ -99,9 +99,7 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
                     || access(spread).radiant$islesExclusion().isPresent())continue;
             var entries=h.value().structures();
             if(entries.isEmpty())continue;
-            boolean village=entries.stream().allMatch(e->e.structure().is(net.minecraft.tags.StructureTags.VILLAGE)
-                || e.structure().value() instanceof net.minecraft.world.level.levelgen.structure.structures.JigsawStructure j &&
-                    j.getStartPool().unwrapKey().map(k->k.identifier().getPath().contains("village")).orElse(false));
+            boolean village=entries.stream().allMatch(e->isVillage(e.structure()));
             boolean temple=entries.stream().allMatch(e->e.structure().value() instanceof net.minecraft.world.level.levelgen.structure.structures.DesertPyramidStructure
                     || e.structure().value() instanceof net.minecraft.world.level.levelgen.structure.structures.JungleTempleStructure);
             if(!village&&!temple)continue;
@@ -185,11 +183,11 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
         if (!result.suitable() && !setName.equals("ruined_portals")) {
             int x0 = (startX + padding) * 16, z0 = (startZ + padding) * 16;
             int x1 = x0 + span * 16 - 1, z1 = z0 + span * 16 - 1;
-            var islands = index.islandsWithCenters(x0, z0, x1, z1, setName.equals("woodland_mansions") ? IslandSize.LARGE : IslandSize.MEDIUM, biomes);
+            var islands = index.islandsWithCenters(x0, z0, x1, z1, setName.equals("woodland_mansions") ? IslandSize.IMMENSE : IslandSize.MEDIUM, biomes);
             islands.sort(java.util.Comparator.comparingInt((IslandGeometry.Island a) -> a.radiusX() * a.radiusZ()).reversed()
                     .thenComparingLong(a -> a.noiseSeed() ^ regionSeed));
             for (var island : islands) {
-                if (!biomes.contains(island.biomeId())) continue;
+                if (!biomes.contains(index.biome(island))) continue;
                 var center = new ChunkPos(island.centerX() >> 4, island.centerZ() >> 4);
                 for(int[] d:new int[][]{{0,0},{1,0},{-1,0},{0,1},{0,-1},{2,1},{-2,-1},{1,-2},{-1,2},{2,-2},{-2,2},{3,0},{0,3},{-3,0},{0,-3}}) {
                     var q=new ChunkPos(center.x()+d[0],center.z()+d[1]);
@@ -204,6 +202,12 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
     }
 
     private Choice villageChoice(ChunkPos vanilla, int x0, int z0, int span, long regionSeed) {
+        // villageScore accepts only an island whose center falls in this placement cell.
+        // Resolve that necessary condition once: no reason to sample heightmaps in an empty cell.
+        var hosts = index.islandsWithCenters(x0 * 16, z0 * 16,
+                (x0 + span) * 16 - 1, (z0 + span) * 16 - 1, IslandSize.SMALL, biomes);
+        hosts.removeIf(i -> i.starter());
+        if (hosts.isEmpty()) return new Choice(vanilla, false);
         var probes = new java.util.LinkedHashSet<ChunkPos>();
         probes.add(vanilla);
         for (int i = 1; i < policy.probes(); i++) {
@@ -211,9 +215,8 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
             probes.add(new ChunkPos(x0 + (int) Long.remainderUnsigned(hash, span),
                     z0 + (int) Long.remainderUnsigned(hash >>> 32, span)));
         }
-        for (var island : index.islandsWithCenters(x0 * 16 - 16, z0 * 16 - 16,
-                (x0 + span) * 16 + 15, (z0 + span) * 16 + 15, IslandSize.SMALL, biomes)) {
-            if (island.starter() || !biomes.contains(island.biomeId())) continue;
+        for (var island : hosts) {
+            if (island.starter() || !biomes.contains(index.biome(island))) continue;
             int cx = island.centerX() >> 4, cz = island.centerZ() >> 4;
             int reach=Math.clamp(Math.min(island.radiusX(),island.radiusZ())/32,1,4);
             for (int dx = -reach; dx <= reach; dx++) for (int dz = -reach; dz <= reach; dz++) {
@@ -224,6 +227,7 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
         double bestScore = Double.NEGATIVE_INFINITY;
         for (var pos : probes) {
             if (pos.x() < x0 || pos.x() >= x0 + span || pos.z() < z0 || pos.z() >= z0 + span) continue;
+            if (hosts.stream().noneMatch(host -> host.mightReach(pos.getMiddleBlockX(), pos.getMiddleBlockZ(), 0))) continue;
             double score = villageScore(pos, regionSeed);
             if (score > bestScore) { best = pos; bestScore = score; }
         }
@@ -233,15 +237,14 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
     private double villageScore(ChunkPos pos, long regionSeed) {
         int x = pos.getMiddleBlockX(), z = pos.getMiddleBlockZ();
         if (!index.couldHaveBiome(x, z, biomes)) return Double.NEGATIVE_INFINITY;
-        var surface = index.columns(x, z).stream()
-                .max(java.util.Comparator.comparingInt(IslandGeometry.IslandColumn::topY)).orElse(null);
+        var surface = index.hostSurface(x,z,c->biomes.contains(index.biome(c.island())) && c.topY()==c.groundY());
         if (surface == null || surface.topY() > surface.groundY()) return Double.NEGATIVE_INFINITY;
         var island = surface.island();
         double inset = (1 - island.surfaceRadialDistance(x, z)) * Math.min(island.radiusX(), island.radiusZ());
         if (Math.floorDiv(island.centerX() >> 4, spacing()) != Math.floorDiv(pos.x(),spacing())
                 || Math.floorDiv(island.centerZ() >> 4, spacing()) != Math.floorDiv(pos.z(),spacing())) return Double.NEGATIVE_INFINITY;
         if (island.starter() || island.size().ordinal() < IslandSize.SMALL.ordinal()
-                || !biomes.contains(island.biomeId()) || inset < policy.inset()) return Double.NEGATIVE_INFINITY;
+                || !biomes.contains(index.biome(island)) || inset < policy.inset()) return Double.NEGATIVE_INFINITY;
         int low = surface.groundY(), high = low;
         for (int dx = -11; dx <= 11; dx += 11) for (int dz = -11; dz <= 11; dz += 11) {
             var column = index.columnOn(island, x + dx, z + dz);
@@ -254,6 +257,11 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
                 + ((coordinateHash(regionSeed, pos.x(), pos.z()) >>> 60) * 0.045);
     }
 
+    static boolean isVillage(Holder<net.minecraft.world.level.levelgen.structure.Structure> holder){
+        return holder.is(net.minecraft.tags.StructureTags.VILLAGE)
+            || holder.value() instanceof net.minecraft.world.level.levelgen.structure.structures.JigsawStructure j &&
+                j.getStartPool().unwrapKey().map(k->k.identifier().getPath().contains("village/")).orElse(false);
+    }
     static boolean isSite(net.minecraft.world.level.levelgen.structure.Structure s){
         return s instanceof net.minecraft.world.level.levelgen.structure.structures.JigsawStructure j &&
             j.getStartPool().unwrapKey().map(k->k.identifier().getNamespace().equals("radiant_isles") &&
@@ -264,9 +272,13 @@ final class IslandStructurePlacement extends RandomSpreadStructurePlacement {
         if (!index.couldHaveBiome(x, z, biomes)) return false;
         var columns = index.columns(x, z);
         if (columns.isEmpty()) return false;
-        var surface = columns.stream().max(java.util.Comparator.comparingInt(IslandGeometry.IslandColumn::topY)).orElseThrow();
+        var surface = index.hostSurface(x,z,c->biomes.contains(index.biome(c.island())));
+        if(surface==null)return false;
         var island = surface.island();
-        if (!biomes.contains(island.biomeId())) return false;
+        if (!biomes.contains(index.biome(island))) return false;
+        // The vanilla mansion rejects its rotated ground samples below Y=60.
+        if (setName.equals("woodland_mansions") && (island.size().ordinal()<IslandSize.IMMENSE.ordinal()
+                || surface.groundY()<59)) return false;
         double radius = island.surfaceRadialDistance(pos.getMiddleBlockX(), pos.getMiddleBlockZ());
         if ((1 - radius) * Math.min(island.radiusX(), island.radiusZ()) < policy.inset()) return false;
         if(setName.startsWith("ocean_") || setName.equals("shipwrecks")){

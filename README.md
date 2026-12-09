@@ -1,12 +1,14 @@
 # Radiant Isles
 
+**Vanilla 0.5.7 · Release candidate**
+
 **Rediscover Minecraft in a world where continents have given way to thousands of floating islands.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-26.3-62A744)
 ![Fabric](https://img.shields.io/badge/Mod%20Loader-Fabric-DBD0B4)
 ![Java](https://img.shields.io/badge/Java-25-E76F00)
-![Generation](https://img.shields.io/badge/Generation-0.5.5%2Bcompat.2-3979B8)
-![Radiant](https://img.shields.io/badge/Radiant-0.6.1%2Bcompat.2-8957C5)
+![Vanilla](https://img.shields.io/badge/Vanilla-0.5.7-3979B8)
+![Chocolate](https://img.shields.io/badge/Chocolate-0.6.3-8957C5)
 ![Status](https://img.shields.io/badge/Status-Alpha-E0A52B)
 
 Radiant Isles is a world generation mod for **Minecraft Java Edition**, developed for Fabric. Loosely inspired by the world of the manga *Radiant*, it transforms the Overworld into a vast skyborne archipelago while preserving the spirit of Minecraft and its Survival mode.
@@ -68,47 +70,40 @@ The placement frequency of certain structures is adjusted within the Radiant Isl
 
 Radiant Isles is built around a shared world generation engine. Two alternative editions are currently being developed, offering a choice between a purely vanilla experience and an expanded one.
 
-| | **Generation** | **Radiant** |
+| | **Vanilla** | **Chocolate** |
 | --- | :---: | :---: |
-| Development version | `0.5.5+compat.2` | `0.6.1+compat.2` |
+| Development version | `0.5.7` | `0.6.3` |
 | Floating island generation | Yes | Yes |
 | Vanilla biomes, ores, and mobs | Yes | Yes |
 | Adapted vanilla structures | Yes | Yes |
 | Adaptive village foundations | Yes | Yes |
 | Original structures and variants | No | Yes |
 | Custom structure loot tables | No | Yes |
-| Exclusive new blocks, ores, and items | No | Planned |
-| Exclusive mobs and gameplay mechanics | No | Planned |
+| Exclusive new blocks, ores, and items | No | No |
+| Exclusive mobs and gameplay mechanics | No | No |
 
-### Radiant Isles — Generation (Vanilla)
+### Radiant Isles — Vanilla
 
 Designed for players who simply want to transform their world generation without introducing new blocks, items, ores, mobs, or Radiant Isles-specific structures.
 
 This edition also serves as the technical foundation of the project and can be used alongside a personal selection of mods, subject to compatibility.
 
-### Radiant Isles — Radiant
+### Radiant Isles — Chocolate
 
 The expanded edition of Radiant Isles. It uses the same world generation engine and gradually introduces original content, starting with exploration structures built from vanilla elements and featuring their own loot tables.
 
-In the long term, this branch is intended to introduce new content and gameplay mechanics inspired by the identity of Radiant Isles.
+Chocolate builds on existing Minecraft blocks, items and mobs. Exclusive content is reserved for the future Cinnamon edition.
 
 > [!IMPORTANT]
-> Generation and Radiant are alternative editions, not complementary mods. They share the `radiant_isles` mod ID. Install **only one of the two JAR files** at a time. Radiant does not require Generation to work.
+> Vanilla and Chocolate are alternative editions, not complementary mods. They share the `radiant_isles` mod ID. Install **only one of the two JAR files** at a time. Chocolate does not require Vanilla to work.
 
-### Potential Future Editions
+### Future editions
 
-The names and separation of future editions have not yet been finalized.
-
-| Proposed project / edition | Concept | Status |
-| --- | --- | --- |
-| **Vanilla / Generation** | Floating island generation using exclusively vanilla content. | In development |
-| **Radiant Structures** | Standalone datapack featuring structures and rebalanced loot for standard Minecraft worlds. | Proposed |
-| **Chocolate** | A Vanilla+ experience: expanded world generation, original structures, and features built around existing Minecraft content. | Proposed; the current Radiant edition is a first step in this direction |
-| **Cinnamon** | The complete experience: new blocks, items, mobs, and original gameplay mechanics. | Long-term proposal |
+Cinnamon is planned as a separate edition for original content. A standalone structure datapack for the regular Overworld is also proposed. Neither is included in this release.
 
 ## Original Structures
 
-The Radiant edition introduces five initial families of structures, built by hand and integrated into the world generation system using NBT templates.
+The Chocolate edition introduces five initial families of structures, built by hand and integrated into the world generation system using NBT templates.
 
 | Structure | Description |
 | --- | --- |
@@ -131,7 +126,7 @@ The V2 loot tables were adjusted following in-game testing to make exploration m
 | Fabric Loader | `0.20.1` |
 | Fabric API | `0.168.0+26.3` |
 
-These versions correspond to the development environment used for the `compat.2` revision. For other revisions, refer to their release notes.
+These are the reference versions for this release. The mod must be installed on a dedicated server and, for the supported setup, on clients connecting to it.
 
 ### Installing the Mod
 
@@ -147,13 +142,17 @@ The world preset uses the identifier `radiant_isles:floating_islands`.
 > [!WARNING]
 > The mod is still in development. Creating a new world for each major world generation update is recommended. Back up your worlds before switching versions or editions. Previously generated chunks are not automatically regenerated, and save compatibility is not guaranteed.
 
+## WorldGen Foundations
+
+New Radiant Isles worlds span Y = −160 through 319. Existing worlds retain their saved dimension type. Create a fresh world to try the deeper void. Lower islands can support vegetation and structures. Sulfur Caves and optional tagged Overworld biomes can generate; Biomes O’ Plenty is optional. See [field tests](FOUNDATIONS-VALIDATION.md), [biome inventory](BIOMES.md), [external biome support](EXTERNAL-BIOMES.md) and [save migration](WORLD-HEIGHT-AND-SAVES.md).
+
 ## Compatibility
 
 Radiant Isles aims to remain compatible with the Fabric ecosystem, particularly structure mods. It does not require CTOV, Lios Overhauled Villages, or Terralith to function.
 
 The engine adapts the placement rules of certain structure families registered by Minecraft, mods, and datapacks. Provider-specific rules are preserved when they cannot be safely adapted. These adjustments are limited to the Radiant Isles generator.
 
-### Compatibility Testing — `compat.2`
+#### Compatibility Testing — previous `compat.2` revision
 
 | Mod / pack | Observed results |
 | --- | --- |
@@ -161,7 +160,7 @@ The engine adapts the placement rules of certain structure families registered b
 | Lios Overhauled Villages 0.1.2 | A village was located using the Radiant preset; adaptive foundations were observed on replacement templates. Broader validation is needed. |
 | Terralith 2.6.5 + Lithostitched 2.0.8 | Coexistence observed with the Radiant preset active. Terralith's own terrain generation and biomes are not integrated into the islands. |
 
-The packs were tested separately. These results do not guarantee full compatibility or that every combination of mods will work correctly.
+The packs were tested separately. See [COMPATIBILITY.md](COMPATIBILITY.md) for the scope of the tests and any new results.
 
 ## Roadmap
 
@@ -176,19 +175,19 @@ This roadmap outlines the main development goals of the project. It may change d
 - [x] Introduce vanilla-like biomes, vegetation, ores, and hydrology.
 - [x] Initial integration of vanilla structures.
 
-### Phase 2 — Survival and Stabilization (0.5.x / Generation)
+### Phase 2 — Survival and Stabilization (0.5.x / Vanilla)
 
 - [x] Reintroduce caves and underground biomes.
 - [x] Implement the first adaptive village foundations.
-- [x] Separate the Generation and Radiant editions.
+- [x] Separate the Vanilla and Chocolate editions.
 - [x] Implement initial generic adaptation of external structure placement rules.
 - [ ] Improve actual village frequency, targeting an average horizontal distance of 400 to 800 blocks.
 - [ ] Verify the generation of woodland mansions, ocean monuments, ancient cities, and other rare structures across more seeds.
 - [ ] Verify that vanilla progression remains accessible, particularly strongholds.
 - [ ] Optimize `/locate`, performance, and compatibility with third-party mods.
-- [ ] Fix remaining terrain issues and validate a stable Generation foundation.
+- [ ] Fix remaining terrain issues and validate a stable Vanilla foundation.
 
-### Phase 3 — Vanilla+ Exploration (0.6.x / Radiant)
+### Phase 3 — Vanilla+ Exploration (0.6.x / Chocolate)
 
 - [x] Integrate the first five families of original structures.
 - [x] Introduce V2 loot tables and initial structure variants.
@@ -224,9 +223,12 @@ This roadmap outlines the main development goals of the project. It may change d
 | `0.4.x` | Migration to Minecraft 26.3 and improvements to terrain, oceans, and structures. |
 | `0.4.8` | World generation milestone with satisfactory in-game test results. |
 | `0.5.0–0.5.3` | Reintroduction of underground generation, cave improvements, and terrain cleanup. |
-| `0.5.4` | Generation foundation and adaptive village foundations. |
+| `0.5.4` | Vanilla foundation and adaptive village foundations. |
 | `0.6.0` | First Radiant edition featuring original structures. |
 | `0.5.5+compat.2` / `0.6.1+compat.2` | External structure adaptation, placement improvements, Cache and Secret updates, and compatibility testing. |
+
+| `0.5.7` / `0.6.3` | Layered surfaces, deeper dimension and biome integration. |
+| `0.5.6` / `0.6.2` | Vanilla / Chocolate naming, hostile balancing, cave openings and fewer Caches. |
 
 Every testable revision receives a distinct version identifier. Versions `0.x` are development releases; `1.0` will mark the first milestone considered complete.
 
@@ -238,10 +240,10 @@ Every testable revision receives a distinct version identifier. Versions `0.x` a
 - **Language:** Java
 - **Platform:** Fabric
 - **Build system:** Gradle and Fabric Loom
-- **World generation engine:** shared by the Generation and Radiant editions
+- **World generation engine:** shared by the Vanilla and Chocolate editions
 - **Structure resources:** NBT templates, placement rules, and JSON loot tables
 
-The shared engine allows both editions to benefit from world generation improvements without maintaining two independent generators. Radiant-specific features and resources are kept separate from the Generation foundation.
+The shared engine allows both editions to benefit from world generation improvements without maintaining two independent generators. Chocolate-specific features and resources are kept separate from the Vanilla foundation.
 
 ### Building from Source
 
@@ -262,7 +264,7 @@ chmod +x gradlew
 
 JAR files produced by a successful build are normally located in `build/libs/`.
 
-The exact dependency configuration is defined by the Gradle files of the revision being used. The `compat.2` test JARs were assembled using JDK 25 and loaded by Fabric; the report for this revision does not confirm that a complete Loom build was performed.
+The exact dependencies are in Gradle. The delivered JARs were built directly with JDK 25 against the full game classpath and exercised under Fabric. The distribution could not be fetched by the Gradle Wrapper in this environment, so the complete Loom build is not certified here.
 
 ### Testing World Generation
 
@@ -275,6 +277,10 @@ Create a new world using the Radiant Isles preset and record its seed. Enable co
 ```
 
 Island generation determinism was checked across five seeds and 45 regions, using different region processing orders. This check does not cover every possible structure generation order.
+
+## Natural hostile spawning
+
+Balanced mode is active by default on Radiant Isles worlds and limits local concentrations while keeping the vanilla rules for light, difficulty, spawning distance and biome. See [SPAWNING.md](SPAWNING.md) for adjustments, including a Vanilla mode for comparing results or running natural spawn farms.
 
 ## Known Issues
 
@@ -302,7 +308,7 @@ Proposed code contributions and new structures can also be discussed through Iss
 
 ## License
 
-Licensing and redistribution terms have yet to be specified by the project author. Publishing source code on GitHub does not, by itself, grant permission to reuse or redistribute it.
+No public license is established in the supplied documents. The inherited mod metadata declares All Rights Reserved. The owner should confirm the publication license before uploading to Modrinth or GitHub.
 
 Minecraft belongs to its respective rights holders. *Radiant* is a work by Tony Valente. Radiant Isles is an independent, unaffiliated project.
 

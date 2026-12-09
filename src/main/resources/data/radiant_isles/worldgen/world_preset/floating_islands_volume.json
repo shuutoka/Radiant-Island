@@ -1,7 +1,7 @@
 {
   "dimensions": {
     "minecraft:overworld": {
-      "type": "minecraft:overworld",
+      "type": "radiant_isles:islands",
       "generator": {
         "type": "radiant_isles:volume_islands",
         "biome_source": {
@@ -13,7 +13,8 @@
           "biome": "minecraft:the_void"
         },
         "noodle_density": "minecraft:overworld/caves/noodle",
-        "terrain_density": "radiant_isles:overworld_relief"
+        "terrain_density": "radiant_isles:overworld_relief",
+        "island_biomes": "#minecraft:is_overworld"
       }
     },
     "minecraft:the_nether": {

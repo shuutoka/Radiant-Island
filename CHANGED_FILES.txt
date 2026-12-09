@@ -1,9 +1,30 @@
-Only in radiant-isles-radiant-0.6.1: CHANGED_FILES.txt
-Files radiant-isles-radiant-0.6.0/CHANGELOG.md and radiant-isles-radiant-0.6.1/CHANGELOG.md differ
-Only in radiant-isles-radiant-0.6.1: COMPATIBILITY.md
-Files radiant-isles-radiant-0.6.0/README.md and radiant-isles-radiant-0.6.1/README.md differ
-Files radiant-isles-radiant-0.6.0/gradle.properties and radiant-isles-radiant-0.6.1/gradle.properties differ
-Files radiant-isles-radiant-0.6.0/src/main/java/fr/lotaku/radiantisles/world/IslandStructurePlacement.java and radiant-isles-radiant-0.6.1/src/main/java/fr/lotaku/radiantisles/world/IslandStructurePlacement.java differ
-Files radiant-isles-radiant-0.6.0/src/radiant/java/fr/lotaku/radiantisles/world/SitePlanner.java and radiant-isles-radiant-0.6.1/src/radiant/java/fr/lotaku/radiantisles/world/SitePlanner.java differ
-Files radiant-isles-radiant-0.6.0/src/radiant/resources/data/radiant_isles/structure/cache.nbt and radiant-isles-radiant-0.6.1/src/radiant/resources/data/radiant_isles/structure/cache.nbt differ
-Files radiant-isles-radiant-0.6.0/src/radiant/resources/data/radiant_isles/structure/variants/cache_mirror.nbt and radiant-isles-radiant-0.6.1/src/radiant/resources/data/radiant_isles/structure/variants/cache_mirror.nbt differ
+BIOMES.md
+CHANGED_FILES.txt
+CHANGELOG.md
+EXTERNAL-BIOMES.md
+FOUNDATIONS-VALIDATION.md
+KNOWN_ISSUES.md
+MODRINTH-DRAFT.md
+README.md
+WORLD-HEIGHT-AND-SAVES.md
+gradle.properties
+src/main/java/fr/lotaku/radiantisles/mixin/LowerVegetationMixin.java
+src/main/java/fr/lotaku/radiantisles/mixin/LowerWaterFilterMixin.java
+src/main/java/fr/lotaku/radiantisles/mixin/OreHeightMixin.java
+src/main/java/fr/lotaku/radiantisles/mixin/StructureCheckMixin.java
+src/main/java/fr/lotaku/radiantisles/mixin/StructureGenerationMixin.java
+src/main/java/fr/lotaku/radiantisles/world/CaveRegions.java
+src/main/java/fr/lotaku/radiantisles/world/IslandBiomeCatalog.java
+src/main/java/fr/lotaku/radiantisles/world/IslandChunkGenerator.java
+src/main/java/fr/lotaku/radiantisles/world/IslandField.java
+src/main/java/fr/lotaku/radiantisles/world/IslandGeometry.java
+src/main/java/fr/lotaku/radiantisles/world/IslandStructurePlacement.java
+src/main/java/fr/lotaku/radiantisles/world/IslandStructureSupport.java
+src/main/java/fr/lotaku/radiantisles/world/IslandUnderground.java
+src/main/java/fr/lotaku/radiantisles/world/IslandVolumeEnvelope.java
+src/main/resources/data/radiant_isles/dimension_type/islands.json
+src/main/resources/data/radiant_isles/tags/worldgen/biome/is_plains.json
+src/main/resources/data/radiant_isles/tags/worldgen/biome/surface/biomesoplenty/origin_grass_block.json
+src/main/resources/data/radiant_isles/worldgen/world_preset/floating_islands.json
+src/main/resources/data/radiant_isles/worldgen/world_preset/floating_islands_volume.json
+src/main/resources/radiant_isles.mixins.json

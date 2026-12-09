@@ -18,9 +18,13 @@ final class CaveRegions {
         int a=(i.noiseSeed()&1)==0?(u+v*.39+warp>0?1:0):(v-u*.39+warp>0?1:0);
         return count==2?a:a+2*(v+.29*u-warp+(y-i.referenceY())*.003>0?1:0);
     }
+    static boolean sulfurTicket(Island i,int r){
+        return Long.remainderUnsigned(coordinateHash(i.noiseSeed(),r,983),40)==0 && ticket(i,r)==0;
+    }
     static Identifier biome(Island i,int x,int y,int z,int depth){
         if(depth<14 || count(i)==0)return null;
         return switch(ticket(i,region(i,x,y,z))){
+            case 0->depth>=24 && y<32 && sulfurTicket(i,region(i,x,y,z)) ? Identifier.withDefaultNamespace("sulfur_caves"):null;
             case 1->LUSH_CAVES_ID; case 2->DRIPSTONE_CAVES_ID;
             case 3->i.size().ordinal()>=4 && y<-22 && depth>=37?DEEP_DARK_ID:null;
             default->null;

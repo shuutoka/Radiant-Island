@@ -1,3 +1,11 @@
+## Vanilla 0.5.7 / Chocolate 0.6.3 — WorldGen Foundations
+
+- Select an eligible lower exterior surface for vegetation by the real biome’s decoration step. Handle the water-depth filter before heightmap projection; retain downstream survival, space and light checks. At most one extra surface per placement attempt.
+- Choose usable structure hosts across vertical layers. Scope structure height projection to the candidate; use it for generation and locate predictions. Check overhead rock. Chocolate sites consider lower dry surfaces.
+- Introduce the preset-specific −160..319 dimension; shorten very deep volumetric envelopes before masking. Preserve geological height anchors for ore placement.
+- Add native Overworld variants, shoreline habitats and rare sulfur cave regions with vanilla sulfur-gradient bands at cavity walls.
+- Read optional external biome families from tags and allow datapack-defined surface materials; no new required mods. No changes to Chocolate templates or loot tables.
+
 # 0.5.3 — Cleaning Pass
 
 - Silhouette : les lobes déformés pouvaient rester épais jusqu’à la limite elliptique de réservation : au bloc suivant, toute la colonne disparaissait. Le masque et la profondeur s’atténuent désormais à l’approche de cette limite. Aucun déplacement de centre, aucun changement des décisions de collision.
@@ -113,8 +121,20 @@ Villages : profondeur de jigsaw vanilla, rayon plus grand selon le terrain, une 
 ## 0.5.4 — Generation
 Les fondations suivent les cellules basses et les portes de 357 modèles vanilla orientés, plutôt que leur rectangle de toit. Les écarts sous les maisons déclenchent des planches et des supports courts. Sur les rues, une traversée exige deux appuis sur le même tracé et la même île. Bois de jungle pour le désert, acacia pour la savane, épicéa pour les villages froids, chêne pour les plaines. Le percement des trois blocs du dessous par les petites galeries aléatoires est remplacé par une ouverture réservée aux galeries principales. Aucun contenu original dans cette édition.
 
-## 0.6.0 — Radiant
-Ajout de cinq sites Jigsaw réservés au générateur d'îles. Recherche de terrain par cellule, contrôle de l'empreinte après rotation et du socle rocheux. Données de fréquence et de biome par site. Les NBT corrigés et le loot V2 sont repris à l’identique ; Cache dispose aussi d’une variante miroir et d’un processor de mousse limité à la terre enherbée. Le moteur commun reste celui de Generation 0.5.4.
-
-## radiant-isles-radiant-0.6.1
+## radiant-isles-generation-0.5.5
 Les sets random_spread supplémentaires homogènes de villages ou temples sont adaptés dans le preset. Les exclusions externes et les familles inconnues gardent le placement fourni.
+
+## 0.5.5+compat.2
+- Fondations à partir des modèles chargés et mis en cache, dont les remplacements de Lios.
+- Présélection des îles de la cellule village et filtre du biome des variantes avant la prédiction de nouveaux starts.
+- Manoirs : recherche sur les îles au moins immenses et exclusion en dessous de la hauteur exigée par le test vanilla.
+
+
+## 0.5.6 — Vanilla release candidate
+
+- Default Balanced mode limits natural hostile concentrations in the local three-dimensional habitat; Vanilla mode restores the original spawning rules.
+- Natural openings that follow seeded connected cave galleries; a rock skin reduces isolated rim pinholes while wet terrain retains protection.
+- Lower vegetation placement for selected vanilla features where overlapping islands leave room and the local biome allows the feature.
+- Mansion checks use the ground floor instead of requiring an independent support surface for every upper floor.
+- A bounded, per-world cache reuses the candidate biome set among the many village variants considered by locate.
+- River banks next to unusually high walls are screened during waterway planning.

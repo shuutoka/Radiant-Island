@@ -35,12 +35,49 @@ public final class VillageDeck {
         }catch(IOException ex){throw new UncheckedIOException(ex);}
         return Map.copyOf(masks);
     }
+    private static final com.google.common.cache.Cache<net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate, Mask> ACTIVE =
+        com.google.common.cache.CacheBuilder.newBuilder().weakKeys().maximumSize(512).build();
+
+    private static Mask extract(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate template,
+                                boolean street, String id) {
+        var nbt=template.save(new net.minecraft.nbt.CompoundTag());
+        var palette=nbt.getListOrEmpty("palette");
+        if(palette.isEmpty())return MASKS.getOrDefault(id,new Mask(List.of(),List.of()));
+        var low=new LinkedHashMap<Long,Cell>();var doors=new ArrayList<Cell>();
+        for(var item:nbt.getListOrEmpty("blocks")){
+            var atom=(net.minecraft.nbt.CompoundTag)item;var coords=atom.getListOrEmpty("pos");
+            var p=new BlockPos(coords.getIntOr(0,0),coords.getIntOr(1,0),coords.getIntOr(2,0));
+            if(p.getY()>2)continue;
+            var state=palette.getCompoundOrEmpty(atom.getIntOr("state",-1));
+            String block=state.getStringOr("id","");
+            var props=state.getCompoundOrEmpty("properties");
+            if(block.endsWith("_door") && props.getStringOr("half","").equals("lower"))
+                doors.add(new Cell(p,props.getStringOr("facing","north")));
+            if(street && !(block.contains("path")||block.endsWith(":grass_block")||block.endsWith(":gravel")
+                ||block.endsWith(":cobblestone")||block.endsWith(":sandstone")||block.endsWith("_planks")))continue;
+            if(block.isEmpty() || block.matches(".*(air|structure_void|jigsaw|water|lava)$") ||
+               block.matches(".*(torch|door|fence|flower|sapling|short_grass|tall_grass|carpet|slab|pressure|stairs|leaves|bush|pane|button|sign).*"))continue;
+            low.merge(key(p),new Cell(p,""),(a,b)->a.local.getY()<b.local.getY()?a:b);
+        }
+        // Floor entries come from the base layer and the layer just above it. A single
+        // door without a recognized floor never authorizes a platform.
+        return new Mask(List.copyOf(low.values()),List.copyOf(doors));
+    }
+    static boolean street(String path){return path.contains("/streets/")||path.contains("/street/")||path.contains("/roads/");}
+    static boolean house(String path){return path.contains("/houses/")||path.contains("/house/");}
+
     static BlockPos world(PoolElementStructurePiece p,Cell cell){return cell.local.rotate(p.getRotation()).offset(p.getPosition());}
     static Plan plan(IslandField.Index field,PoolElementStructurePiece piece){
-        if(!(piece.getElement() instanceof SinglePoolElement e)||e.getTemplateLocation()==null||!e.getTemplateLocation().getNamespace().equals("minecraft"))return EMPTY;
-        String id=e.getTemplateLocation().getPath();var mask=MASKS.get(id);if(mask==null)return EMPTY;
+        if(!(piece.getElement() instanceof SinglePoolElement e)||e.getTemplateLocation()==null)return EMPTY;
+        String id=e.getTemplateLocation().getPath();
+        if(!id.contains("village/") || !(house(id)||street(id)))return EMPTY;
+        boolean street=street(id);
+        var manager=((fr.lotaku.radiantisles.mixin.VillagePieceAccess)piece).radiant$templateManager();
+        var template=manager.get(e.getTemplateLocation()).orElse(null);
+        if(template==null)return EMPTY;
+        var mask=IslandField.memo(ACTIVE,template,()->extract(template,street,id));
+        if(mask.base.isEmpty())return EMPTY;
         var wood=id.contains("/desert/")?JUNGLE:id.contains("/savanna/")?ACACIA:id.contains("/taiga/")||id.contains("/snowy/")?SPRUCE:OAK;
-        boolean street=id.contains("/streets/");
         var center=piece.getBoundingBox().getCenter();int ref=piece.getPosition().getY();
         var host=field.columns(center.getX(),center.getZ()).stream().min(Comparator.comparingInt(c->Math.abs(c.groundY()-ref))).orElse(null);
         if(host==null||Math.abs(host.groundY()-ref)>16)return BAD;

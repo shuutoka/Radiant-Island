@@ -3,12 +3,11 @@ plugins {
     id 'maven-publish'
 }
 
-def generationOnly = providers.gradleProperty('edition').getOrElse('radiant') == 'generation'
-version = generationOnly ? project.generation_version : project.mod_version
+version = project.mod_version
 group = project.maven_group
 
 base {
-    archivesName = generationOnly ? "radiant-isles-generation" : project.archives_base_name
+    archivesName = project.archives_base_name
 }
 
 dependencies {
@@ -55,19 +54,4 @@ tasks.register('worldgenChecks', JavaExec) {
 
 tasks.named('check') {
     dependsOn tasks.named('worldgenChecks')
-}
-if (!generationOnly) {
-    sourceSets.main.java.srcDir("src/radiant/java")
-    sourceSets.main.resources.srcDir("src/radiant/resources")
-} else {
-    processResources {
-        inputs.property 'edition', 'generation'
-        doLast {
-            def metadata = new File(destinationDir, 'fabric.mod.json')
-            def doc = new groovy.json.JsonSlurper().parse(metadata)
-            doc.name = 'Radiant Isles Generation'
-            doc.mixins = ['radiant_isles.mixins.json']
-            metadata.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(doc))
-        }
-    }
 }

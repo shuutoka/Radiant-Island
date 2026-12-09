@@ -14,7 +14,7 @@ record CaveNetwork(double cs,double sn,double phase,double radius,double datum,i
                 Math.min(i.radiusX(),i.radiusZ()),y,i.size().ordinal(),depth);
     }
     private double bend(double u){return 6*Math.sin(u/20+phase)+.10*u*Math.sin(u/47-phase);}
-    record Section(double y,double tunnel,double chamber,double secondY,double second,double pillar) {
+    record Section(double y,double tunnel,double chamber,double secondY,double second,double pillar,double mainWidth,double along) {
         boolean open(int height,double cheese,double noise){
             double dy=height-y;
             boolean rockPillar=pillar+.8*noise>0 && dy<chamber-2;
@@ -45,6 +45,7 @@ record CaveNetwork(double cs,double sn,double phase,double radius,double datum,i
             second=Math.max(0,3.7-dist*.45);
             second=Math.max(second,half*.74*Math.sqrt(Math.max(0,1-Math.pow((u-.24*radius)/(r*1.25),2)-Math.pow((v+6)/r,2))));
         }
-        return new Section(height,tunnel,chamber,sy,second,pillar);
+        double mainWidth=width*Math.sqrt(Math.max(0,1-lateral*lateral/(width*width)));
+        return new Section(height,tunnel,chamber,sy,second,pillar,mainWidth,along);
     }
 }

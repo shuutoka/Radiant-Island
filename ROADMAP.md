@@ -3,4 +3,5 @@
 
 0.5.4 : tester les accès sur les cinq palettes ; conserver une édition Generation indépendante.
 
-0.6.0 : tester sur plusieurs seeds la fréquence, les mécanismes de Secret et les raccords du terrain avant de créer d’autres sites.
+## Release candidates 0.5.6 / 0.6.2
+Validate first-night Survival across difficulties, actual rare-structure integrity and cold locate with large third-party packs; confirm the public license and real screenshots before public release. Future Cinnamon remains outside this update.
